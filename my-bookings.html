@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>حجوزاتي - مهارة</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#8b5cf6">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        html { overflow-x: hidden; } body { overflow-x: hidden; }
+        body { min-height: 100vh; overflow-y: auto; overflow-x: hidden; position: relative; }
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#0a0a0f;--card:#16161f;--border:rgba(139,92,246,0.2);--accent:#8b5cf6;--accent2:#06b6d4;--accent3:#f59e0b;--green:#10b981;--red:#ef4444;--text:#e2e8f0;--muted:#94a3b8}
+        body{font-family:'Tajawal',sans-serif;background:var(--bg);min-height:100vh;color:var(--text);overflow-x:hidden;padding-bottom:90px}
+
+        .bg-canvas{position:fixed;inset:0;z-index:0;overflow:hidden}
+        .bg-canvas::before{content:'';position:absolute;inset:-50%;background:radial-gradient(ellipse 50% 40% at 30% 20%,rgba(139,92,246,0.1) 0%,transparent 60%),radial-gradient(ellipse 40% 50% at 80% 70%,rgba(6,182,212,0.08) 0%,transparent 60%);animation:bgS 14s ease-in-out infinite alternate}
+        @keyframes bgS{0%{transform:scale(1)}100%{transform:scale(1.1) rotate(2deg)}}
+        .bg-grid{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(139,92,246,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,0.03) 1px,transparent 1px);background-size:40px 40px}
+        .orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;opacity:.2;animation:orbF 16s ease-in-out infinite}
+        .orb-1{width:280px;height:280px;background:var(--accent);top:-5%;left:-5%}
+        .orb-2{width:200px;height:200px;background:var(--accent2);bottom:20%;right:-5%;animation-delay:7s}
+        @keyframes orbF{0%,100%{transform:translate(0,0)}50%{transform:translate(15px,-25px)}}
+
+        
+        nav{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.2rem;background:rgba(10,10,15,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+        .logo{font-family:'Cairo',sans-serif;font-size:1.4rem;font-weight:900;background:linear-gradient(135deg,#8b5cf6,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:flex;align-items:center;gap:.4rem}
+        .logo-icon{animation:iconP 3s ease-in-out infinite}
+        @keyframes iconP{0%,100%{filter:drop-shadow(0 0 8px rgba(139,92,246,0.8))}50%{filter:drop-shadow(0 0 18px rgba(6,182,212,0.9))}}
+        .back-link{color:var(--muted);text-decoration:none;font-size:.82rem;padding:.5rem .9rem;border-radius:25px;border:1px solid var(--border);background:rgba(139,92,246,0.06);transition:all .3s;display:flex;align-items:center;gap:.4rem}
+        .back-link:hover{color:var(--accent)}
+
+        .page-wrap{position:relative;z-index:10;max-width:600px;margin:0 auto;padding:1.5rem 1.2rem 2rem}
+
+        /* LOGIN CARD */
+        .login-card{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;animation:fadeUp .5s ease-out;margin-bottom:1.2rem}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        .login-head{background:linear-gradient(135deg,rgba(139,92,246,0.2),rgba(6,182,212,0.1));padding:1.5rem;text-align:center;border-bottom:1px solid var(--border)}
+        .login-icon{font-size:2.5rem;margin-bottom:.5rem}
+        .login-title{font-family:'Cairo',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:.2rem}
+        .login-sub{font-size:.78rem;color:var(--muted)}
+        .login-body{padding:1.2rem}
+
+        .fl{font-size:.78rem;color:var(--muted);margin-bottom:.4rem}
+        input.fi{width:100%;background:rgba(10,10,15,0.6);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Tajawal',sans-serif;font-size:.95rem;padding:.85rem 1rem;outline:none;transition:border-color .3s;text-align:center;letter-spacing:.05em}
+        input.fi:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(139,92,246,0.1)}
+        input.fi::placeholder{color:var(--muted);opacity:.5;letter-spacing:0}
+        input.fi.error{border-color:var(--red)}
+
+        .search-btn{width:100%;padding:.9rem;background:linear-gradient(135deg,#8b5cf6,#6d28d9);border:none;border-radius:12px;color:white;font-size:.95rem;font-weight:700;font-family:'Cairo',sans-serif;cursor:pointer;transition:all .3s;box-shadow:0 0 20px rgba(139,92,246,0.3);margin-top:.8rem;display:flex;align-items:center;justify-content:center;gap:.4rem}
+        .search-btn:hover{transform:translateY(-2px)}
+        .search-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+        /* STATS ROW */
+        .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1.2rem;animation:fadeUp .5s ease-out .1s backwards}
+        .stat-chip{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.9rem .5rem;text-align:center}
+        .stat-num{font-family:'Cairo',sans-serif;font-size:1.4rem;font-weight:900;background:linear-gradient(135deg,#8b5cf6,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .stat-lbl{font-size:.65rem;color:var(--muted);margin-top:.1rem}
+
+        /* BOOKING CARD */
+        .bookings-list{display:flex;flex-direction:column;gap:.8rem}
+        .booking-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;animation:fadeUp .4s ease-out backwards;transition:border-color .3s}
+        .booking-card:hover{border-color:rgba(139,92,246,0.35)}
+        .booking-card.accepted{border-color:rgba(16,185,129,0.4)}
+        .booking-card.rejected{border-color:rgba(239,68,68,0.3);opacity:.7}
+        .booking-card.completed{border-color:rgba(6,182,212,0.4)}
+        .bk-status{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .6rem;border-radius:20px;font-size:.68rem;font-weight:700;margin-bottom:.4rem}
+        .bk-status.pending  {background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);color:#fcd34d}
+        .bk-status.accepted {background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7}
+        .bk-status.rejected {background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#fca5a5}
+        .bk-status.completed{background:rgba(6,182,212,0.12);border:1px solid rgba(6,182,212,0.3);color:#67e8f9}
+        .bk-actions{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--border)}
+        .bk-accept{background:linear-gradient(135deg,#10b981,#059669);color:white;border:none;border-radius:10px;padding:.65rem;font-size:.82rem;font-weight:700;font-family:'Cairo',sans-serif;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.3rem}
+        .bk-reject{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;border-radius:10px;padding:.65rem;font-size:.82rem;font-weight:700;font-family:'Cairo',sans-serif;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.3rem}
+        .bk-complete{background:linear-gradient(135deg,#06b6d4,#0891b2);color:white;border:none;border-radius:10px;padding:.65rem;font-size:.82rem;font-weight:700;font-family:'Cairo',sans-serif;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.3rem;grid-column:1/-1}
+        .bk-accept:active,.bk-reject:active,.bk-complete:active{transform:scale(.96)}
+        .bk-top{padding:1rem 1.1rem;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid rgba(139,92,246,0.1)}
+        .bk-ref{font-size:.7rem;color:#a78bfa;font-weight:700;background:rgba(139,92,246,0.1);padding:.2rem .6rem;border-radius:20px}
+        .bk-date{font-size:.75rem;color:var(--accent2);font-weight:600}
+        .bk-body{padding:1rem 1.1rem}
+        .bk-client{font-family:'Cairo',sans-serif;font-size:1rem;font-weight:700;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+        .bk-row{display:flex;align-items:center;gap:.4rem;font-size:.78rem;color:var(--muted);margin-bottom:.3rem}
+        .bk-row strong{color:var(--text)}
+        .bk-job{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .6rem;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);border-radius:20px;font-size:.72rem;color:#fcd34d;font-weight:600;margin-bottom:.7rem}
+        .bk-btns{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+        .bk-btn{padding:.65rem;border-radius:10px;font-size:.78rem;font-weight:700;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:.3rem;transition:all .2s;border:none;cursor:pointer;font-family:'Tajawal',sans-serif}
+        .bk-call{background:linear-gradient(135deg,#10b981,#059669);color:white}
+        .bk-wa{background:linear-gradient(135deg,#25D366,#128C7E);color:white}
+        .bk-btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.3)}
+
+        /* SKELETON */
+        .sk{background:linear-gradient(90deg,rgba(139,92,246,0.06) 25%,rgba(139,92,246,0.12) 50%,rgba(139,92,246,0.06) 75%);background-size:200% 100%;animation:skS 1.5s infinite;border-radius:8px}
+        @keyframes skS{0%{background-position:200% 0}100%{background-position:-200% 0}}
+        .sk-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.1rem}
+
+        /* EMPTY */
+        .empty-state{text-align:center;padding:3rem 1rem}
+        .empty-icon{font-size:3rem;opacity:.35;margin-bottom:.8rem}
+        .empty-title{font-size:1.1rem;color:var(--accent);margin-bottom:.4rem}
+        .empty-sub{font-size:.82rem;color:var(--muted)}
+
+        /* MSG */
+        .msg-box{padding:.8rem 1rem;border-radius:10px;text-align:center;font-size:.82rem;font-weight:600;display:none;margin-top:.7rem}
+        .msg-box.show{display:block}
+        .msg-box.err{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#fca5a5}
+
+        .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(10,10,15,0.95);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;padding:.7rem 0 calc(.7rem + env(safe-area-inset-bottom))}
+        .nav-item{display:flex;flex-direction:column;align-items:center;gap:.2rem;text-decoration:none;color:var(--muted);font-size:.65rem;padding:.4rem 1rem;border-radius:12px;transition:all .2s;-webkit-tap-highlight-color:transparent}
+        .nav-item.active,.nav-item:hover{color:var(--accent)}
+        .nav-icon{font-size:1.4rem}
+
+        @media(min-width:600px){nav{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;padding:1rem 2rem}.page-wrap{padding:2rem 2rem 2rem}}
+
+        /* ══ BOTTOM NAV ENHANCED ══ */
+        .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:200;
+            background:rgba(10,10,15,0.97);backdrop-filter:blur(25px);
+            border-top:1px solid rgba(139,92,246,0.15);
+            display:flex;justify-content:space-around;align-items:center;
+            padding:.6rem 0 calc(.6rem + env(safe-area-inset-bottom));
+            box-shadow:0 -8px 30px rgba(0,0,0,0.3)}
+        .nav-item{display:flex;flex-direction:column;align-items:center;gap:.2rem;
+            text-decoration:none;color:var(--muted);font-size:.62rem;font-weight:600;
+            padding:.5rem 1.2rem;border-radius:14px;transition:all .25s;
+            -webkit-tap-highlight-color:transparent;position:relative;min-width:60px}
+        .nav-item::before{content:'';position:absolute;inset:0;border-radius:14px;
+            background:rgba(139,92,246,0);transition:background .25s}
+        .nav-item:hover::before{background:rgba(139,92,246,0.08)}
+        .nav-item.active{color:var(--accent)}
+        .nav-item.active::before{background:rgba(139,92,246,0.12)}
+        .nav-icon{font-size:1.35rem;transition:transform .25s}
+        .nav-item.active .nav-icon{transform:translateY(-2px)}
+        .nav-item.active::after{content:'';position:absolute;bottom:-6px;
+            left:50%;transform:translateX(-50%);
+            width:20px;height:3px;border-radius:10px;
+            background:linear-gradient(90deg,#8b5cf6,#06b6d4)}
+            * { scrollbar-width: none; -ms-overflow-style: none; }
+        *::-webkit-scrollbar { display: none; }
+        
+        /* ══ FIXED HEADER FIX ══ */
+        header { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; z-index: 9999 !important; width: 100% !important; }
+        body { padding-top: 64px !important; }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center; background: rgba(10,10,15,0.97) !important; backdrop-filter: blur(20px) !important; }
+
+        /* ══ SPLASH SCREEN ══ */
+        #bkSplash {
+            position: fixed; inset: 0; z-index: 99999;
+            background: #0a0a0f;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 1.5rem;
+            transition: opacity .6s ease, visibility .6s ease;
+        }
+        #bkSplash.hide { opacity: 0; visibility: hidden; }
+        .splash-logo {
+            font-family: 'Cairo', sans-serif; font-size: 2rem; font-weight: 900;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; display: flex; align-items: center; gap: .5rem;
+        }
+        .splash-logo-icon { font-size: 2.2rem; filter: drop-shadow(0 0 15px rgba(139,92,246,0.9)); animation: iconPulse2 2s ease-in-out infinite; }
+        @keyframes iconPulse2 { 0%,100%{filter:drop-shadow(0 0 10px rgba(139,92,246,0.8))} 50%{filter:drop-shadow(0 0 22px rgba(6,182,212,1))} }
+        .splash-sub { font-size: .82rem; color: #94a3b8; letter-spacing: .04em; }
+        .splash-bar-wrap {
+            width: 200px; height: 4px;
+            background: rgba(139,92,246,0.15); border-radius: 10px; overflow: hidden;
+        }
+        .splash-bar-fill {
+            height: 100%; width: 0%; border-radius: 10px;
+            background: linear-gradient(90deg, #8b5cf6, #06b6d4);
+            transition: width .1s linear;
+            box-shadow: 0 0 8px rgba(139,92,246,0.6);
+        }
+        #splashTxt2 { font-size: .78rem; color: #a78bfa; min-height: 1.2em; }
+
+        /* ══ REFRESH BAR ══ */
+        .refresh-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(139,92,246,0.06); border: 1px solid rgba(139,92,246,0.15);
+            border-radius: 12px; padding: .6rem 1rem; margin-bottom: 1rem;
+            font-size: .75rem; color: var(--muted); gap: .5rem;
+            animation: fadeUp .4s ease-out;
+        }
+        .refresh-bar .last-updated { display: flex; align-items: center; gap: .4rem; flex: 1; }
+        .refresh-bar .last-updated span { color: var(--accent2); font-weight: 600; }
+        .refresh-btn {
+            background: linear-gradient(135deg,rgba(139,92,246,0.2),rgba(6,182,212,0.15));
+            border: 1px solid rgba(139,92,246,0.3); border-radius: 8px;
+            color: #a78bfa; font-size: .75rem; font-family: 'Tajawal', sans-serif;
+            padding: .35rem .7rem; cursor: pointer; transition: all .25s;
+            display: flex; align-items: center; gap: .3rem; white-space: nowrap;
+        }
+        .refresh-btn:hover { background: rgba(139,92,246,0.25); transform: translateY(-1px); }
+        .refresh-btn:active { transform: scale(.95); }
+        .refresh-btn.spinning .refresh-icon { display: inline-block; animation: spin .7s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .auto-timer { font-size: .68rem; color: #4b5563; margin-top: .1rem; }
+
+        /* ══ TOAST ══ */
+        .toast {
+            position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: rgba(22,22,31,0.97); border: 1px solid rgba(139,92,246,0.3);
+            border-radius: 12px; padding: .6rem 1.2rem; font-size: .82rem; color: var(--text);
+            z-index: 10000; opacity: 0; transition: all .3s ease; pointer-events: none;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4); white-space: nowrap;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        
+        
+        /* إخفاء اللوجو اللي جوا الـ nav */
+        nav > .logo, nav > div.logo { display: none !important; }
+
+        
+        /* ══ TOP NAV UNIFIED ══ */
+        header { position: fixed; top: 0; left: 0; right: 0; z-index: 200; animation: slideDown 0.6s ease-out; }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-100%); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        header nav, header:not(:has(nav)) {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 1.1rem;
+            background: rgba(10,10,15,0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(139,92,246,0.15);
+        }
+        .top-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.4rem 0.85rem;
+            border-radius: 20px;
+            border: 1px solid rgba(139,92,246,0.2);
+            background: rgba(139,92,246,0.07);
+            transition: all 0.25s;
+            white-space: nowrap;
+        }
+        .top-back-btn:hover { color: var(--accent); border-color: rgba(139,92,246,0.45); background: rgba(139,92,246,0.13); }
+        .top-settings-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(139,92,246,0.09);
+            border: 1px solid rgba(139,92,246,0.25);
+            text-decoration: none;
+            color: #9b6df8;
+            transition: all 0.25s;
+            flex-shrink: 0;
+        }
+        .top-settings-btn:hover { background: rgba(139,92,246,0.2); border-color: rgba(139,92,246,0.5); transform: rotate(35deg); }
+        /* إخفاء اللوجو من الـ header القديم في track */
+        header > .logo { display: none !important; }
+
+        
+        /* ══ TOP NAV ══ */
+        header { position: fixed; top: 0; left: 0; right: 0; z-index: 200; animation: slideDown 0.6s ease-out; }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-100%); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        nav:first-of-type {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            padding: 0.75rem 1.1rem !important;
+            background: rgba(10,10,15,0.92) !important;
+            backdrop-filter: blur(20px) !important;
+            border-bottom: 1px solid rgba(139,92,246,0.15) !important;
+        }
+        .top-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.4rem 0.85rem;
+            border-radius: 20px;
+            border: 1px solid rgba(139,92,246,0.2);
+            background: rgba(139,92,246,0.07);
+            transition: all 0.25s;
+            white-space: nowrap;
+        }
+        .top-back-btn:hover { color: var(--accent); border-color: rgba(139,92,246,0.45); background: rgba(139,92,246,0.13); }
+        .top-settings-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(139,92,246,0.09);
+            border: 1px solid rgba(139,92,246,0.25);
+            text-decoration: none;
+            color: #9b6df8;
+            transition: all 0.25s;
+            flex-shrink: 0;
+        }
+        .top-settings-btn:hover { background: rgba(139,92,246,0.2); border-color: rgba(139,92,246,0.5); transform: rotate(35deg); }
+        nav > .logo, nav > div.logo { display: none !important; }
+
+        
+        /* ══ OFFLINE BANNER ══ */
+        .offline-bar {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 9999;
+            background: linear-gradient(135deg, rgba(239,68,68,0.95), rgba(185,28,28,0.95));
+            color: white;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.45rem 1rem;
+            transform: translateY(-100%);
+            transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .offline-bar.show { transform: translateY(0); }
+        .offline-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: rgba(255,255,255,0.7);
+            animation: offBlink 1.2s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+        @keyframes offBlink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+        </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script src="mahara-settings.js"></script>
+</head>
+<body>
+
+    <!-- Offline Bar -->
+    <div class="offline-bar" id="offlineBar">
+        <span class="offline-dot"></span>
+        <span id="offlineBarText">أنت غير متصل بالإنترنت</span>
+    </div>
+
+
+    <!-- ══ TOAST ══ -->
+    <div class="toast" id="globalToast"></div>
+
+    <div class="bg-canvas"></div>
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <header>
+        <nav>
+        <a href="index.html" class="top-back-btn" data-i18n="home">🏠 الرئيسية</a>
+        <div class="logo"><span class="logo-icon">⚡</span> مهارة</div>
+        <a href="settings.html" class="top-settings-btn" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;display:block"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
+    </nav>
+    </header>
+
+    <div class="page-wrap">
+
+        <!-- لوجين العامل -->
+        <div class="login-card" id="loginCard">
+            <div class="login-head" style="position:relative">
+                <div class="login-icon">📋</div>
+                <div class="login-title" data-i18n="bookings">حجوزاتي</div>
+                <div class="login-sub">ادخل رقم تليفونك المسجل عشان تشوف طلباتك</div>
+            </div>
+            <div class="login-body">
+                <div class="fl">رقم التليفون المسجل</div>
+                <input type="tel" class="fi" id="workerPhoneInput" placeholder="01xxxxxxxxx" maxlength="11"
+                    onkeydown="if(event.key==='Enter') searchBookings()">
+                <div class="fl" style="margin-top:.8rem">كود العامل الخاص بك</div>
+                <input type="text" class="fi" id="workerCodeInput" placeholder="مثال: AB3X9K"
+                    maxlength="6" style="letter-spacing:.15em;text-transform:uppercase"
+                    onkeydown="if(event.key==='Enter') searchBookings()"
+                    oninput="this.value=this.value.toUpperCase()">
+                <label style="display:flex;align-items:center;gap:.5rem;margin-top:.8rem;cursor:pointer;font-size:.82rem;color:#94a3b8">
+                    <input type="checkbox" id="rememberMe" style="width:16px;height:16px;accent-color:#8b5cf6">
+                    تذكرني على هذا الجهاز
+                </label>
+                <div id="loginMsg" class="msg-box err"></div>
+                <button class="search-btn" id="searchBtn" onclick="searchBookings()">
+                    🔍 عرض حجوزاتي
+                </button>
+            </div>
+        </div>
+
+        <!-- النتائج -->
+        <div id="results" style="display:none">
+
+            <!-- شريط التحديث -->
+            <div class="refresh-bar" id="refreshBar">
+                <div class="last-updated">
+                    <span>🕐</span>
+                    <div>
+                        <div>آخر تحديث: <span id="lastUpdatedTime">—</span></div>
+                        <div class="auto-timer" id="autoTimerTxt">يتحدث تلقائياً كل 5 دقائق</div>
+                    </div>
+                </div>
+                <button class="refresh-btn" id="refreshBtn" onclick="manualRefresh()">
+                    <span class="refresh-icon">🔄</span> تحديث
+                </button>
+            </div>
+
+            <!-- إحصائيات -->
+            <div class="stats-row">
+                <div class="stat-chip">
+                    <div class="stat-num" id="totalCount">0</div>
+                    <div class="stat-lbl">إجمالي الطلبات</div>
+                </div>
+                <div class="stat-chip">
+                    <div class="stat-num" id="todayCount">0</div>
+                    <div class="stat-lbl">طلبات اليوم</div>
+                </div>
+                <div class="stat-chip">
+                    <div class="stat-num" id="upcomingCount">0</div>
+                    <div class="stat-lbl">قادمة</div>
+                </div>
+            </div>
+
+            <!-- قائمة الحجوزات -->
+            <div class="bookings-list" id="bookingsList"></div>
+        </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item"><span class="nav-icon">🏠</span><span data-i18n="home">الرئيسية</span></a>
+        <a href="my-bookings.html" class="nav-item active"><span class="nav-icon">📋</span><span data-i18n="bookings">حجوزاتي</span></a>
+        <a href="settings.html" class="nav-item"><span class="nav-icon">⚙️</span><span>إعدادات</span></a>
+    </nav>
+
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwxotlb0pSAGiIdDjB_SSW3N6HL5_7BhhPqgRLtWU6s1KoG2oANMw2prqlyyr274ahAMg/exec';
+
+        // ══ متغيرات التحديث التلقائي ══
+        let _autoRefreshTimer  = null;
+        let _autoCountdown     = null;
+        let _autoSecs          = 300; // 5 دقائق
+        let _currentPhone      = null;
+        let _currentCode       = null;
+
+        function showToast(icon, msg) {
+            const t = document.getElementById('globalToast');
+            t.textContent = icon + ' ' + msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function updateLastUpdatedTime() {
+            const now = new Date();
+            const h = now.getHours().toString().padStart(2,'0');
+            const m = now.getMinutes().toString().padStart(2,'0');
+            const el = document.getElementById('lastUpdatedTime');
+            if (el) el.textContent = h + ':' + m;
+        }
+
+        _currentPhone = null;
+        _currentCode = null;
+
+        function startAutoRefresh(phone, code) {
+            _currentPhone = phone;
+            _currentCode  = code || _currentCode || '';
+            if (_autoRefreshTimer) clearInterval(_autoRefreshTimer);
+            if (_autoCountdown)   clearInterval(_autoCountdown);
+
+            _autoSecs = 300;
+            updateCountdownTxt();
+
+            _autoCountdown = setInterval(() => {
+                _autoSecs--;
+                if (_autoSecs <= 0) _autoSecs = 0;
+                updateCountdownTxt();
+            }, 1000);
+
+            _autoRefreshTimer = setInterval(() => {
+                silentRefresh(_currentPhone, _currentCode);
+                _autoSecs = 300;
+            }, 300000);
+        }
+
+        function updateCountdownTxt() {
+            const el = document.getElementById('autoTimerTxt');
+            if (!el) return;
+            if (_autoSecs > 0) {
+                const m = Math.floor(_autoSecs / 60);
+                const s = _autoSecs % 60;
+                el.textContent = 'تحديث تلقائي بعد ' + m + ':' + s.toString().padStart(2,'0');
+            } else {
+                el.textContent = 'جاري التحديث...';
+            }
+        }
+
+        async function silentRefresh(phone, code) {
+            if (!phone) return;
+            const _code = code || _currentCode || '';
+            try {
+                const controller = new AbortController();
+                const tout = setTimeout(() => controller.abort(), 10000);
+                const res = await fetch(
+                    `${SCRIPT_URL}?action=getWorkerBookings&phone=${encodeURIComponent(phone)}&code=${encodeURIComponent(_code)}`,
+                    { signal: controller.signal }
+                );
+                clearTimeout(tout);
+                const data = await res.json();
+                if (data.success) {
+                    const BK_KEY = 'mh_bk_cache_' + phone;
+                    localStorage.setItem(BK_KEY, JSON.stringify({ bookings: data.bookings || [], ts: Date.now() }));
+                    renderBookings(data.bookings || [], phone);
+                    updateLastUpdatedTime();
+                    showToast('✅', 'تم تحديث البيانات');
+                }
+            } catch(e) {}
+            _autoSecs = 300;
+        }
+
+        function manualRefresh() {
+            if (!_currentPhone) return;
+            const btn = document.getElementById('refreshBtn');
+            btn.classList.add('spinning');
+            btn.disabled = true;
+            silentRefresh(_currentPhone, _currentCode).finally(() => {
+                btn.classList.remove('spinning');
+                btn.disabled = false;
+                // إعادة العداد
+                _autoSecs = 300;
+            });
+        }
+
+
+        // ═══ تحميل البيانات المحفوظة ═══
+        function logout() {
+            if (confirm('هتمسح بياناتك من الجهاز ده، هتحتاج تدخلهم تاني. متأكد؟')) {
+                localStorage.removeItem('mh_worker_identity');
+                localStorage.removeItem('mh_worker_login');
+                window.location.reload();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // لو سجّل من على نفس الجهاز، جيب بياناته تلقائي
+            const identity = localStorage.getItem('mh_worker_identity');
+            if (identity) {
+                try {
+                    const d = JSON.parse(identity);
+                    document.getElementById('workerPhoneInput').value = d.phone || '';
+                    document.getElementById('workerCodeInput').value = d.code || '';
+                    document.getElementById('rememberMe').checked = true;
+                    // دخول تلقائي
+                    searchBookings();
+                } catch {}
+            } else {
+                // لو مش مسجل، شيل الصفحة دي من الناس العادية
+                const remembered = localStorage.getItem('mh_worker_login');
+                if (remembered) {
+                    try {
+                        const d = JSON.parse(remembered);
+                        document.getElementById('workerPhoneInput').value = d.phone || '';
+                        document.getElementById('workerCodeInput').value = d.code || '';
+                        document.getElementById('rememberMe').checked = true;
+                        searchBookings();
+                    } catch {}
+                }
+            }
+        });
+
+        async function searchBookings() {
+            const phoneRaw = document.getElementById('workerPhoneInput').value.trim();
+            const codeRaw  = document.getElementById('workerCodeInput').value.trim().toUpperCase();
+            const phone = phoneRaw.replace(/^0+/, '');
+            if (!phoneRaw || !/^01[0-9]{9}$/.test(phoneRaw)) {
+                document.getElementById('workerPhoneInput').classList.add('error');
+                showLoginMsg('⚠️ ادخل رقم تليفون صح (11 رقم يبدأ بـ 01)');
+                return;
+            }
+            if (!codeRaw || codeRaw.length < 4) {
+                document.getElementById('workerCodeInput').classList.add('error');
+                showLoginMsg('⚠️ ادخل الكود الخاص بيك');
+                return;
+            }
+            document.getElementById('workerPhoneInput').classList.remove('error');
+            document.getElementById('workerCodeInput').classList.remove('error');
+
+            const btn = document.getElementById('searchBtn');
+            btn.disabled = true;
+            btn.innerHTML = '⏳ جاري البحث...';
+
+            // عرض skeleton
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('bookingsList').innerHTML = `
+                <div class="sk-card"><div class="sk" style="height:14px;width:40%;margin-bottom:10px"></div><div class="sk" style="height:12px;width:70%;margin-bottom:8px"></div><div class="sk" style="height:12px;width:55%"></div></div>
+                <div class="sk-card"><div class="sk" style="height:14px;width:50%;margin-bottom:10px"></div><div class="sk" style="height:12px;width:65%;margin-bottom:8px"></div><div class="sk" style="height:12px;width:45%"></div></div>
+            `;
+
+            const BK_KEY = 'mh_bk_cache_' + phone;
+            const BK_TTL = 15 * 60 * 1000;
+
+            // جرب الكاش الأول
+            try {
+                const bkCached = localStorage.getItem(BK_KEY);
+                if (bkCached) {
+                    const bkData = JSON.parse(bkCached);
+                    const bkAge  = bkData.ts ? (Date.now() - bkData.ts) : Infinity;
+                    if (bkData.bookings) {
+                        renderBookings(bkData.bookings, phone);
+                        const lw = document.getElementById('logoutWrap'); if(lw) lw.style.display = 'block';
+                        updateLastUpdatedTime();
+                        startAutoRefresh(phone, codeRaw);
+                        btn.disabled = false;
+                        btn.innerHTML = '🔍 عرض حجوزاتي';
+                        if (document.getElementById('rememberMe').checked) {
+                            localStorage.setItem('mh_worker_login', JSON.stringify({ phone: phoneRaw, code: codeRaw }));
+                        }
+                        if (bkAge < BK_TTL) return; // كاش طازج — خلاص
+                        // كاش قديم — كمّل وجيب من السيرفر في الخلفية
+                    }
+                }
+            } catch {}
+
+            try {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 9000);
+                const res = await fetch(`${SCRIPT_URL}?action=getWorkerBookings&phone=${encodeURIComponent(phone)}`, { signal: controller.signal });
+                clearTimeout(timeout);
+                const data = await res.json();
+
+                // احفظ في الكاش
+                if (data.success) {
+                    localStorage.setItem(BK_KEY, JSON.stringify({ bookings: data.bookings || [], ts: Date.now() }));
+                }
+
+                // تذكرني
+                if (document.getElementById('rememberMe').checked) {
+                    localStorage.setItem('mh_worker_login', JSON.stringify({ phone: phoneRaw, code: codeRaw }));
+                } else {
+                    localStorage.removeItem('mh_worker_login');
+                }
+                sessionStorage.setItem('mh_worker_phone', phone);
+                btn.disabled = false;
+                btn.innerHTML = '🔍 عرض حجوزاتي';
+
+                if (data.success) {
+                    renderBookings(data.bookings || [], phone);
+                    const lw = document.getElementById('logoutWrap'); if(lw) lw.style.display = 'block';
+                    updateLastUpdatedTime();
+                    startAutoRefresh(phone, codeRaw);
+                } else {
+                    showLoginMsg('⚠️ مشكلة في الاتصال، حاول تاني');
+                }
+            } catch {
+                btn.disabled = false;
+                btn.innerHTML = '🔍 عرض حجوزاتي';
+                // لو في بيانات محفوظة معروضة - مش محتاج نوضح خطأ
+                const BK_KEY2 = 'mh_bk_cache_' + phone;
+                if (!localStorage.getItem(BK_KEY2)) {
+                    showLoginMsg('⚠️ مشكلة في الاتصال، تأكد من النت');
+                } else {
+                    showToast('⚠️', 'تعذر التحديث - يعرض آخر بيانات محفوظة');
+                }
+            }
+        }
+
+        // حفظ حالات الحجوزات محلياً
+        function getStatusCache() {
+            try { return JSON.parse(localStorage.getItem('mh_bk_status') || '{}'); } catch { return {}; }
+        }
+        function setStatusCache(ref, status) {
+            const c = getStatusCache(); c[ref] = status;
+            localStorage.setItem('mh_bk_status', JSON.stringify(c));
+        }
+
+        function renderBookings(bookings, workerPhone) {
+            const today  = new Date().toISOString().split('T')[0];
+            const cache  = getStatusCache();
+            const todayBookings  = bookings.filter(b => b.bookDate === today);
+            const upcoming       = bookings.filter(b => b.bookDate >= today);
+
+            document.getElementById('totalCount').textContent    = bookings.length;
+            document.getElementById('todayCount').textContent    = todayBookings.length;
+            document.getElementById('upcomingCount').textContent = upcoming.length;
+
+            const list = document.getElementById('bookingsList');
+
+            if (!bookings.length) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <div class="empty-title">مفيش حجوزات لسه</div>
+                        <div class="empty-sub">لما حد يحجز معك هيظهر هنا تلقائياً</div>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = bookings.map((b, i) => {
+                const ref       = b.refNum      || '—';
+                const cName     = b.clientName  || '—';
+                const cPhone    = String(b.clientPhone  || '');
+                const cWa       = String(b.clientWhatsapp || cPhone);
+                const bDate     = String(b.bookDate || '');
+                const bTime     = String(b.bookTime || '');
+                const job       = b.jobType     || '—';
+                const addr      = b.address     || '—';
+                const status    = cache[ref] || b.status || 'pending';
+
+                const isToday   = bDate === today;
+                const isPast    = bDate < today && bDate !== '';
+                const clientNum = cWa.replace(/[^0-9]/g,'') || cPhone.replace(/[^0-9]/g,'');
+                const waMsg     = 'أهلاً ' + cName + '، أنا ' + (b.workerName||'') + ' من تطبيق مهارة بخصوص حجزك رقم #' + ref + ' بتاريخ ' + bDate + ' الساعة ' + bTime;
+
+                const statusLabels = { pending:'⏳ بانتظار القبول', accepted:'✅ مقبول', rejected:'❌ مرفوض', completed:'🌟 مكتمل' };
+                const statusLabel  = statusLabels[status] || statusLabels.pending;
+                const cardClass    = status !== 'pending' ? status : '';
+
+                // أزرار الحالة حسب الوضع الحالي — العامل بيقبل أو يرفض بس
+                let actionBtns = '';
+                if (status === 'pending') {
+                    actionBtns = `
+                        <button class="bk-accept" onclick="updateStatus('${ref}','مقبول','${workerPhone}',this)">✅ قبول الحجز</button>
+                        <button class="bk-reject" onclick="updateStatus('${ref}','مرفوض','${workerPhone}',this)">❌ رفض</button>`;
+                }
+                // مكتمل — العميل هو اللي بيأكد مش العامل
+
+                return `<div class="booking-card ${cardClass}" id="bkcard-${ref}" style="animation-delay:${i*0.07}s">
+                    <div class="bk-top">
+                        <span class="bk-ref">#${ref}</span>
+                        <span class="bk-date">${isToday ? '🟢 اليوم' : isPast ? '⚫ منتهى' : '🔵 قادم'} — ${bDate} ${bTime}</span>
+                    </div>
+                    <div class="bk-body">
+                        <span class="bk-status ${status}">${statusLabel}</span>
+                        <div class="bk-client">👤 ${cName}</div>
+                        <div class="bk-job">${job}</div>
+                        <div class="bk-row">📞 <strong>${cPhone}</strong></div>
+                        ${cWa && cWa !== cPhone ? `<div class="bk-row">💬 واتساب: <strong>${cWa}</strong></div>` : ''}
+                        <div class="bk-row">📍 <strong>${addr}</strong></div>
+                        <div class="bk-btns" style="margin-top:.6rem">
+                            <a href="tel:${cPhone}" class="bk-btn bk-call">📞 اتصال</a>
+                            <a href="https://wa.me/2${clientNum}?text=${encodeURIComponent(waMsg)}" target="_blank" class="bk-btn bk-wa">💬 واتساب</a>
+                        </div>
+                        ${actionBtns ? `<div class="bk-actions">${actionBtns}</div>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // ══ تحديث حالة الحجز ══
+        async function updateStatus(ref, newStatus, workerPhone, btn) {
+            btn.disabled = true;
+            btn.textContent = '⏳ جاري...';
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST', mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action:'updateBookingStatus', refNum:ref, status:newStatus, workerPhone })
+                });
+                setStatusCache(ref, newStatus === 'مقبول' ? 'accepted' : newStatus === 'مرفوض' ? 'rejected' : 'completed');
+
+                // حدّث الكارد مباشرة بدون reload
+                const card = document.getElementById('bkcard-' + ref);
+                if (card) {
+                    const statusMap = { 'مقبول':'accepted', 'مرفوض':'rejected', 'مكتمل':'completed' };
+                    const st = statusMap[newStatus] || 'pending';
+                    const labels = { accepted:'✅ مقبول', rejected:'❌ مرفوض', completed:'🌟 مكتمل' };
+                    card.className = 'booking-card ' + st;
+                    const badge = card.querySelector('.bk-status');
+                    if (badge) { badge.className = 'bk-status ' + st; badge.textContent = labels[st]; }
+                    const actions = card.querySelector('.bk-actions');
+                    if (actions) actions.remove(); // بعد القبول أو الرفض — شيل الأزرار، العميل هيكمل
+                }
+                showToast(newStatus === 'مقبول' ? '✅' : newStatus === 'مرفوض' ? '❌' : '🌟', 'تم تحديث الحجز — العميل استلم إشعار');
+            } catch {
+                btn.disabled = false;
+                btn.textContent = 'حاول تاني';
+            }
+        }
+
+        function showLoginMsg(txt) {
+            const d = document.getElementById('loginMsg');
+            d.textContent = txt; d.className = 'msg-box err show';
+            setTimeout(() => d.classList.remove('show'), 4000);
+        }
+    </script>
+
+    <script>
+    // علّم إن المستخدم جاي من جوه الموقع
+    (function(){
+        document.querySelectorAll('a[href="index.html"], a[href*="index"]').forEach(a => {
+            a.addEventListener('click', function() {
+                localStorage.setItem('mh_from_page', '1');
+            });
+        });
+        // لو ضغط زرار الرجوع
+        window.addEventListener('pageshow', function() {
+            if (document.referrer.includes('index')) {
+                localStorage.setItem('mh_from_page', '1');
+            }
+        });
+    })();
+    </script>
+    
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});</script>
+<script>
+// ══ منع الزوم بإصبعين ══
+document.addEventListener('touchstart', function(e){ if(e.touches.length>1) e.preventDefault(); }, {passive:false});
+document.addEventListener('gesturestart', function(e){ e.preventDefault(); }, {passive:false});
+
+// ══ منع السحب للرجوع (iOS swipe back) ══
+var _sx=0, _sy=0;
+document.addEventListener('touchstart', function(e){ _sx=e.touches[0].clientX; _sy=e.touches[0].clientY; }, {passive:true});
+document.addEventListener('touchmove', function(e){
+    var dx=Math.abs(e.touches[0].clientX-_sx), dy=Math.abs(e.touches[0].clientY-_sy);
+    if(dy>dx) return; // scroll عمودي - مش نتدخل
+    var diff=e.touches[0].clientX-_sx;
+    // منع السحب من الجنب في أي مكان (مش بس الـ 35px)
+    if(Math.abs(diff)>10 && dx>dy) e.preventDefault();
+}, {passive:false});
+
+// ══ منع إطفاء الشاشة (Wake Lock) ══
+var _wakeLock = null;
+async function requestWakeLock() {
+    try {
+        if ('wakeLock' in navigator) {
+            if (_wakeLock) { try { await _wakeLock.release(); } catch(e){} }
+            _wakeLock = await navigator.wakeLock.request('screen');
+            _wakeLock.addEventListener('release', function() {
+                setTimeout(requestWakeLock, 1000); // إعادة الطلب لو اتحرر
+            });
+        }
+    } catch(e) {
+        setTimeout(requestWakeLock, 5000); // حاول تاني بعد 5 ثواني
+    }
+}
+document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') requestWakeLock();
+});
+document.addEventListener('DOMContentLoaded', requestWakeLock);
+</script>
+    <script>
+    // ══ Offline Detection ══
+    (function(){
+        var bar = document.getElementById('offlineBar');
+        var txt = document.getElementById('offlineBarText');
+        if (!bar) return;
+
+        function setOffline(){
+            bar.classList.add('show');
+            // ازاح المحتوى للأسفل
+            var header = document.querySelector('header');
+            if (header) header.style.top = '32px';
+        }
+        function setOnline(){
+            txt.textContent = '✅ عاد الاتصال!';
+            bar.style.background = 'linear-gradient(135deg,rgba(52,211,153,0.95),rgba(6,78,59,0.95))';
+            setTimeout(function(){
+                bar.classList.remove('show');
+                var header = document.querySelector('header');
+                if (header) header.style.top = '';
+            }, 2000);
+        }
+
+        if (!navigator.onLine) setOffline();
+        window.addEventListener('offline', setOffline);
+        window.addEventListener('online', setOnline);
+    })();
+    </script>
+</body>
+</html>

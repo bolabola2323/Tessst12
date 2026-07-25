@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>تتبع حجزك - مهارة</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#8b5cf6">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;--card:#16161f;--card2:#1a1a26;
+  --border:rgba(139,92,246,0.18);--border2:rgba(139,92,246,0.3);
+  --accent:#8b5cf6;--accent2:#06b6d4;--accent3:#a78bfa;
+  --green:#10b981;--red:#ef4444;--yellow:#f59e0b;
+  --text:#e2e8f0;--muted:#94a3b8;--muted2:#64748b;
+}
+html{overflow-x:hidden}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ══ BG ══ */
+.bg-fx{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-fx::before{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(139,92,246,0.07) 0%,transparent 70%);top:-150px;right:-150px;animation:bgmove 18s ease-in-out infinite alternate}
+.bg-fx::after{content:'';position:absolute;width:350px;height:350px;background:radial-gradient(circle,rgba(6,182,212,0.05) 0%,transparent 70%);bottom:-100px;left:-100px;animation:bgmove 22s ease-in-out infinite alternate-reverse}
+@keyframes bgmove{0%{transform:translate(0,0)}100%{transform:translate(30px,30px)}}
+.bg-grid{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(139,92,246,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,0.025) 1px,transparent 1px);background-size:50px 50px;pointer-events:none}
+
+/* ══ HEADER ══ */
+header{position:fixed;top:0;left:0;right:0;z-index:200;}
+.logo{font-family:'Cairo',sans-serif;font-size:1.3rem;font-weight:900;background:linear-gradient(135deg,#8b5cf6,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.back-btn{color:var(--muted);text-decoration:none;font-size:.82rem;padding:.45rem .9rem;border-radius:20px;border:1px solid var(--border);background:rgba(139,92,246,0.06);transition:all .3s;display:flex;align-items:center;gap:.3rem}
+.back-btn:hover{color:var(--accent);border-color:var(--border2)}
+
+/* ══ MAIN ══ */
+.page{position:relative;z-index:10;padding:5rem 1.2rem 2rem;max-width:560px;margin:0 auto}
+
+/* ══ HERO ══ */
+.hero{text-align:center;padding:2rem 0 1.5rem;animation:fadeUp .5s ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hero-icon{font-size:3.5rem;display:block;margin-bottom:1rem;filter:drop-shadow(0 0 20px rgba(139,92,246,0.5));animation:iconFloat 3s ease-in-out infinite}
+@keyframes iconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.hero h1{font-family:'Cairo',sans-serif;font-size:1.6rem;font-weight:900;margin-bottom:.4rem}
+.hero p{color:var(--muted);font-size:.85rem}
+
+/* ══ SEARCH BOX ══ */
+.search-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.5rem;margin-bottom:1.2rem;animation:fadeUp .5s ease-out .1s backwards}
+.search-label{font-size:.8rem;color:var(--muted);margin-bottom:.6rem;display:flex;align-items:center;gap:.3rem}
+.search-row{display:flex;gap:.7rem}
+.ref-input{flex:1;background:rgba(10,10,15,0.6);border:1.5px solid var(--border);border-radius:12px;padding:.85rem 1rem;color:var(--text);font-family:'Tajawal',sans-serif;font-size:1rem;outline:none;transition:all .3s;letter-spacing:1px}
+.ref-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(139,92,246,0.1)}
+.ref-input::placeholder{color:var(--muted);opacity:.5;letter-spacing:0}
+.search-btn{padding:.85rem 1.3rem;background:linear-gradient(135deg,#8b5cf6,#6d28d9);border:none;border-radius:12px;color:white;font-family:'Cairo',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .3s;box-shadow:0 0 20px rgba(139,92,246,0.3);white-space:nowrap}
+.search-btn:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(139,92,246,0.5)}
+.search-btn:active{transform:scale(.97)}
+.search-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ══ LOADING ══ */
+.loading-state{text-align:center;padding:2.5rem;animation:fadeUp .3s ease-out}
+.loading-ring{width:48px;height:48px;border:3px solid rgba(139,92,246,0.15);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 1rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ══ ERROR ══ */
+.error-state{background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-radius:16px;padding:1.5rem;text-align:center;animation:fadeUp .3s ease-out}
+.error-icon{font-size:2.5rem;margin-bottom:.5rem}
+.error-title{font-family:'Cairo',sans-serif;font-weight:700;color:#fca5a5;margin-bottom:.3rem}
+.error-sub{font-size:.8rem;color:var(--muted)}
+
+/* ══ RESULT ══ */
+.result-wrap{animation:fadeUp .4s ease-out}
+
+.result-header{background:linear-gradient(135deg,rgba(139,92,246,0.12),rgba(6,182,212,0.06));border:1px solid var(--border2);border-radius:20px;padding:1.3rem;margin-bottom:.8rem;text-align:center}
+.result-ref{font-size:.7rem;color:var(--muted);margin-bottom:.3rem;letter-spacing:1px;text-transform:uppercase}
+.result-ref span{color:var(--accent3);font-weight:700;font-size:.85rem}
+.result-status{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem 1rem;border-radius:20px;font-size:.82rem;font-weight:700;margin-top:.5rem}
+.status-confirmed{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7}
+
+/* ══ INFO CARDS ══ */
+.info-section{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:.8rem}
+.info-head{padding:.85rem 1.1rem;background:rgba(139,92,246,0.04);border-bottom:1px solid var(--border);font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:700;display:flex;align-items:center;gap:.4rem}
+.info-body{padding:.9rem 1.1rem}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:.45rem 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:.82rem}
+.info-row:last-child{border-bottom:none}
+.info-label{color:var(--muted);flex-shrink:0}
+.info-val{font-weight:600;text-align:left;color:var(--text)}
+.info-val.accent{color:var(--accent3)}
+.info-val.cyan{color:var(--accent2)}
+.info-val.green{color:#6ee7b7}
+
+/* ══ ACTION BUTTONS ══ */
+.action-btns{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.8rem}
+.act-btn{padding:.9rem;border-radius:14px;border:none;font-family:'Tajawal',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .25s;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:.4rem}
+.btn-wa{background:linear-gradient(135deg,#25D366,#128C7E);color:white;box-shadow:0 4px 15px rgba(37,211,102,0.25)}
+.btn-call{background:linear-gradient(135deg,#10b981,#059669);color:white;box-shadow:0 4px 15px rgba(16,185,129,0.25)}
+.btn-wa:hover,.btn-call:hover{transform:translateY(-2px)}
+
+/* ══ RECENT ══ */
+.recent-wrap{margin-top:1.2rem}
+.recent-title{font-size:.75rem;color:var(--muted);margin-bottom:.6rem;display:flex;align-items:center;gap:.3rem}
+.recent-item{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:.7rem 1rem;margin-bottom:.5rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:space-between}
+.recent-item:hover{border-color:var(--border2);background:var(--card)}
+.recent-ref{font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:700;color:var(--accent3)}
+.recent-info{font-size:.7rem;color:var(--muted)}
+
+/* ══ STATUS BADGE ══ */
+.status-badge{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem 1.1rem;border-radius:20px;font-size:.82rem;font-weight:700;margin-top:.5rem}
+.status-pending  {background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);color:#fcd34d}
+.status-accepted {background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7}
+.status-rejected {background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#fca5a5}
+.status-completed{background:rgba(6,182,212,0.12);border:1px solid rgba(6,182,212,0.3);color:#67e8f9}
+
+/* ══ STATUS TIMELINE ══ */
+.status-timeline{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.2rem;margin-bottom:.8rem}
+.timeline-title{font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:.4rem}
+.tl-step{display:flex;align-items:flex-start;gap:.8rem;margin-bottom:.8rem;position:relative}
+.tl-step:not(:last-child)::after{content:'';position:absolute;right:15px;top:32px;width:2px;height:calc(100% - 4px);background:var(--border)}
+.tl-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;border:2px solid;transition:all .3s}
+.tl-dot.done  {background:rgba(16,185,129,0.2);border-color:#10b981}
+.tl-dot.active{background:rgba(245,158,11,0.2);border-color:#f59e0b;animation:tl-pulse 1.5s ease-in-out infinite}
+.tl-dot.waiting{background:rgba(139,92,246,0.1);border-color:rgba(139,92,246,0.3)}
+.tl-dot.fail  {background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3)}
+@keyframes tl-pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}50%{box-shadow:0 0 0 6px rgba(245,158,11,0.15)}}
+.tl-info{flex:1;padding-top:.3rem}
+.tl-label{font-size:.85rem;font-weight:700;margin-bottom:.1rem}
+.tl-sub{font-size:.72rem;color:var(--muted)}
+
+/* ══ COMPLETE BUTTON ══ */
+.complete-section{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.05));border:1px solid rgba(16,185,129,0.25);border-radius:16px;padding:1.2rem;margin-bottom:.8rem;text-align:center}
+.complete-title{font-family:'Cairo',sans-serif;font-size:.95rem;font-weight:700;color:#6ee7b7;margin-bottom:.4rem}
+.complete-sub{font-size:.78rem;color:var(--muted);margin-bottom:1rem;line-height:1.6}
+.btn-complete{width:100%;padding:1rem;border:none;border-radius:14px;background:linear-gradient(135deg,#10b981,#059669);color:white;font-family:'Cairo',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .3s;box-shadow:0 0 25px rgba(16,185,129,0.3);display:flex;align-items:center;justify-content:center;gap:.5rem}
+.btn-complete:hover{transform:translateY(-2px);box-shadow:0 0 35px rgba(16,185,129,0.4)}
+.btn-complete:active{transform:scale(.98)}
+.btn-complete:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ══ RATE PROMPT ══ */
+.rate-prompt{background:linear-gradient(135deg,rgba(245,158,11,0.08),rgba(239,68,68,0.05));border:1px solid rgba(245,158,11,0.25);border-radius:16px;padding:1.2rem;margin-bottom:.8rem;text-align:center}
+.rate-prompt-title{font-family:'Cairo',sans-serif;font-size:.95rem;font-weight:700;color:#fcd34d;margin-bottom:.3rem}
+.rate-prompt-sub{font-size:.78rem;color:var(--muted);margin-bottom:.8rem}
+.btn-rate{display:block;padding:.9rem;border-radius:14px;background:linear-gradient(135deg,#f59e0b,#d97706);color:white;font-family:'Cairo',sans-serif;font-size:.92rem;font-weight:700;text-decoration:none;transition:all .3s;box-shadow:0 0 20px rgba(245,158,11,0.3)}
+.btn-rate:hover{transform:translateY(-2px)}
+
+/* ══ BOTTOM NAV ══ */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(10,10,15,0.97);backdrop-filter:blur(25px);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;padding:.6rem 0 calc(.6rem + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,0.3)}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:.2rem;text-decoration:none;color:var(--muted);font-size:.62rem;font-weight:600;padding:.5rem 1.2rem;border-radius:14px;transition:all .25s;-webkit-tap-highlight-color:transparent;min-width:60px}
+.nav-item.active{color:var(--accent)}
+.nav-icon{font-size:1.35rem}
+
+        
+        /* إخفاء اللوجو اللي جوا الـ nav */
+        nav > .logo, nav > div.logo { display: none !important; }
+
+        
+        /* ══ TOP NAV UNIFIED ══ */
+        header { position: fixed; top: 0; left: 0; right: 0; z-index: 200; animation: slideDown 0.6s ease-out; }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-100%); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        header nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 1.1rem;
+            background: rgba(10,10,15,0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(139,92,246,0.15);
+        }
+        .top-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.4rem 0.85rem;
+            border-radius: 20px;
+            border: 1px solid rgba(139,92,246,0.2);
+            background: rgba(139,92,246,0.07);
+            transition: all 0.25s;
+            white-space: nowrap;
+        }
+        .top-back-btn:hover { color: var(--accent); border-color: rgba(139,92,246,0.45); background: rgba(139,92,246,0.13); }
+        .top-settings-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(139,92,246,0.09);
+            border: 1px solid rgba(139,92,246,0.25);
+            text-decoration: none;
+            color: #9b6df8;
+            transition: all 0.25s;
+            flex-shrink: 0;
+        }
+        .top-settings-btn:hover { background: rgba(139,92,246,0.2); border-color: rgba(139,92,246,0.5); transform: rotate(35deg); }
+
+        
+        /* ══ TOP NAV ══ */
+        header { position: fixed; top: 0; left: 0; right: 0; z-index: 200; animation: slideDown 0.6s ease-out; }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-100%); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        nav:first-of-type {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            padding: 0.75rem 1.1rem !important;
+            background: rgba(10,10,15,0.92) !important;
+            backdrop-filter: blur(20px) !important;
+            border-bottom: 1px solid rgba(139,92,246,0.15) !important;
+        }
+        .top-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.4rem 0.85rem;
+            border-radius: 20px;
+            border: 1px solid rgba(139,92,246,0.2);
+            background: rgba(139,92,246,0.07);
+            transition: all 0.25s;
+            white-space: nowrap;
+        }
+        .top-back-btn:hover { color: var(--accent); border-color: rgba(139,92,246,0.45); background: rgba(139,92,246,0.13); }
+        .top-settings-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(139,92,246,0.09);
+            border: 1px solid rgba(139,92,246,0.25);
+            text-decoration: none;
+            color: #9b6df8;
+            transition: all 0.25s;
+            flex-shrink: 0;
+        }
+        .top-settings-btn:hover { background: rgba(139,92,246,0.2); border-color: rgba(139,92,246,0.5); transform: rotate(35deg); }
+        nav > .logo, nav > div.logo { display: none !important; }
+
+        
+        /* ══ OFFLINE BANNER ══ */
+        .offline-bar {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 9999;
+            background: linear-gradient(135deg, rgba(239,68,68,0.95), rgba(185,28,28,0.95));
+            color: white;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.45rem 1rem;
+            transform: translateY(-100%);
+            transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .offline-bar.show { transform: translateY(0); }
+        .offline-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: rgba(255,255,255,0.7);
+            animation: offBlink 1.2s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+        @keyframes offBlink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+        </style>
+    <script src="mahara-settings.js"></script>
+</head>
+<body>
+
+    <!-- Offline Bar -->
+    <div class="offline-bar" id="offlineBar">
+        <span class="offline-dot"></span>
+        <span id="offlineBarText">أنت غير متصل بالإنترنت</span>
+    </div>
+
+<div class="bg-fx"></div>
+<div class="bg-grid"></div>
+
+<header><nav>
+        <a href="index.html" class="top-back-btn" data-i18n="home">🏠 الرئيسية</a>
+        <div class="logo"><span class="logo-icon">⚡</span> مهارة</div>
+        <a href="settings.html" class="top-settings-btn" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;display:block"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
+    </nav></header>
+
+<div class="page">
+    <div class="hero">
+        <span class="hero-icon">📋</span>
+        <h1>تتبع حجزك</h1>
+        <p>ادخل رقم الحجز عشان تشوف كل تفاصيله</p>
+    </div>
+
+    <!-- Search -->
+    <div class="search-card">
+        <div class="search-label">🎫 رقم الحجز</div>
+        <div class="search-row">
+            <input type="text" class="ref-input" id="refInput"
+                placeholder="مثال: MH123456"
+                maxlength="12"
+                oninput="this.value=this.value.toUpperCase()"
+                onkeydown="if(event.key==='Enter')trackBooking()">
+            <button class="search-btn" id="searchBtn" onclick="trackBooking()">🔍 بحث</button>
+        </div>
+    </div>
+
+    <!-- States -->
+    <div id="loadingState" style="display:none">
+        <div class="loading-state">
+            <div class="loading-ring"></div>
+            <div style="color:var(--muted);font-size:.85rem">جاري البحث عن حجزك...</div>
+        </div>
+    </div>
+
+    <div id="errorState" style="display:none">
+        <div class="error-state">
+            <div class="error-icon">🔍</div>
+            <div class="error-title" id="errorTitle">مش لاقي الحجز ده</div>
+            <div class="error-sub" id="errorSub">تأكد من رقم الحجز وحاول تاني</div>
+        </div>
+    </div>
+
+    <div id="resultState" style="display:none">
+        <div class="result-wrap">
+            <!-- Header -->
+            <div class="result-header">
+                <div class="result-ref">رقم الحجز: <span id="resRef">—</span></div>
+                <div><span class="status-badge" id="resStatusBadge">⏳ جاري التحميل...</span></div>
+            </div>
+
+            <!-- Timeline الحالة -->
+            <div class="status-timeline">
+                <div class="timeline-title">📊 حالة حجزك</div>
+                <div class="tl-step">
+                    <div class="tl-dot done" id="tl1">✓</div>
+                    <div class="tl-info">
+                        <div class="tl-label">تم إرسال الحجز</div>
+                        <div class="tl-sub">وصل طلبك للعامل</div>
+                    </div>
+                </div>
+                <div class="tl-step">
+                    <div class="tl-dot waiting" id="tl2">2</div>
+                    <div class="tl-info">
+                        <div class="tl-label" id="tl2Label">انتظار رد العامل</div>
+                        <div class="tl-sub" id="tl2Sub">العامل لسه مردش على الطلب</div>
+                    </div>
+                </div>
+                <div class="tl-step">
+                    <div class="tl-dot waiting" id="tl3">3</div>
+                    <div class="tl-info">
+                        <div class="tl-label" id="tl3Label">تنفيذ الشغل</div>
+                        <div class="tl-sub" id="tl3Sub">بينتظر القبول الأول</div>
+                    </div>
+                </div>
+                <div class="tl-step" style="margin-bottom:0">
+                    <div class="tl-dot waiting" id="tl4">⭐</div>
+                    <div class="tl-info">
+                        <div class="tl-label">تقييم التجربة</div>
+                        <div class="tl-sub" id="tl4Sub">بعد اكتمال الشغل</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- زرار تأكيد الاكتمال — بيظهر بس لو العامل قبل -->
+            <div class="complete-section" id="completeSection" style="display:none">
+                <div class="complete-title">✅ الشغل خلص فعلاً؟</div>
+                <div class="complete-sub">لو العامل خلص الشغل المطلوب، اضغط الزرار ده عشان تأكد الاكتمال وتقيّم تجربتك</div>
+                <button class="btn-complete" id="completeBtn" onclick="confirmComplete()">
+                    🌟 أكد إن الشغل اتخلص
+                </button>
+            </div>
+
+            <!-- زرار التقييم — بيظهر بعد الاكتمال -->
+            <div class="rate-prompt" id="ratePrompt" style="display:none">
+                <div class="rate-prompt-title">🌟 الشغل اتخلص!</div>
+                <div class="rate-prompt-sub">قيّم تجربتك مع العامل — رأيك بيساعد الناس</div>
+                <a id="rateLink" href="worker-details.html" class="btn-rate">⭐ اكتب تقييمك دلوقتي</a>
+            </div>
+
+            <!-- بيانات العميل -->
+            <div class="info-section">
+                <div class="info-head">👤 بيانات العميل</div>
+                <div class="info-body">
+                    <div class="info-row">
+                        <span class="info-label">الاسم</span>
+                        <span class="info-val accent" id="resClientName">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">التليفون</span>
+                        <span class="info-val" id="resClientPhone">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تفاصيل الموعد -->
+            <div class="info-section">
+                <div class="info-head">📅 تفاصيل الموعد</div>
+                <div class="info-body">
+                    <div class="info-row">
+                        <span class="info-label">التاريخ</span>
+                        <span class="info-val cyan" id="resDate">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">الوقت</span>
+                        <span class="info-val cyan" id="resTime">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">نوع الشغل</span>
+                        <span class="info-val" id="resJobType">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">العنوان</span>
+                        <span class="info-val" id="resAddress" style="text-align:left;max-width:55%">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بيانات العامل -->
+            <div class="info-section">
+                <div class="info-head">👷 العامل</div>
+                <div class="info-body">
+                    <div class="info-row">
+                        <span class="info-label">الاسم</span>
+                        <span class="info-val green" id="resWorkerName">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">المهنة</span>
+                        <span class="info-val" id="resWorkerProf">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أزرار التواصل -->
+            <div class="action-btns">
+                <a id="resCallBtn" href="#" class="act-btn btn-call">📞 اتصل بالعامل</a>
+                <a id="resWaBtn" href="#" target="_blank" class="act-btn btn-wa">💬 واتساب</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- آخر الحجوزات المبحوثة -->
+    <div class="recent-wrap" id="recentWrap" style="display:none">
+        <div class="recent-title">🕐 بحثت قبل كده</div>
+        <div id="recentList"></div>
+    </div>
+</div>
+
+<nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><span class="nav-icon">🏠</span><span data-i18n="home">الرئيسية</span></a>
+    <a href="track.html" class="nav-item active"><span class="nav-icon">📋</span><span data-i18n="track">حجزي</span></a>
+    <a href="settings.html" class="nav-item"><span class="nav-icon">⚙️</span><span>إعدادات</span></a>
+</nav>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxzD43iiamuxbIjbWoUkfACl29Hb8rpnh8c2m8YNoLr4n90pGh3GtEs8Vtq5VccJzSvZQ/exec';
+
+let recentSearches = [];
+
+// ══ تحميل آخر البحثات ══
+window.addEventListener('DOMContentLoaded', () => {
+    try {
+        recentSearches = JSON.parse(localStorage.getItem('mh_recent_bookings') || '[]');
+        renderRecent();
+    } catch {}
+
+    // لو في URL parameter
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref');
+    if (ref) {
+        document.getElementById('refInput').value = ref.toUpperCase();
+        trackBooking();
+    }
+});
+
+async function trackBooking() {
+    const ref = document.getElementById('refInput').value.trim().toUpperCase();
+    if (!ref || ref.length < 4) {
+        showError('ادخل رقم الحجز', 'رقم الحجز لازم يكون على الأقل 4 أحرف');
+        return;
+    }
+
+    showLoading();
+
+    try {
+        // جيب بيانات الحجز + الحالة من السيرفر
+        const res  = await fetch(`${SCRIPT_URL}?action=getBookingByRef&ref=${encodeURIComponent(ref)}&t=${Date.now()}`);
+        const data = await res.json();
+
+        if (data.success && data.booking) {
+            showResult(data.booking);
+            saveRecent(ref, data.booking);
+        } else {
+            showError('مش لاقي الحجز ده', 'تأكد من رقم الحجز — لازم يبدأ بـ MH');
+        }
+    } catch(e) {
+        showError('خطأ في الاتصال', 'تأكد من النت وحاول تاني');
+    }
+}
+
+function showLoading() {
+    document.getElementById('loadingState').style.display = 'block';
+    document.getElementById('errorState').style.display = 'none';
+    document.getElementById('resultState').style.display = 'none';
+    document.getElementById('searchBtn').disabled = true;
+}
+
+function showError(title, sub) {
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('errorState').style.display = 'block';
+    document.getElementById('resultState').style.display = 'none';
+    document.getElementById('errorTitle').textContent = title;
+    document.getElementById('errorSub').textContent = sub;
+    document.getElementById('searchBtn').disabled = false;
+}
+
+let currentBooking = null;
+
+function showResult(b) {
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('errorState').style.display = 'none';
+    document.getElementById('resultState').style.display = 'block';
+    document.getElementById('searchBtn').disabled = false;
+
+    currentBooking = b;
+
+    document.getElementById('resRef').textContent         = b.refNum || '—';
+    document.getElementById('resClientName').textContent  = b.clientName || '—';
+    document.getElementById('resClientPhone').textContent = b.clientPhone || '—';
+    document.getElementById('resDate').textContent        = b.bookDate || '—';
+    document.getElementById('resTime').textContent        = b.bookTime || '—';
+    document.getElementById('resJobType').textContent     = b.jobType || '—';
+    document.getElementById('resAddress').textContent     = b.address || '—';
+    document.getElementById('resWorkerName').textContent  = b.workerName || '—';
+    document.getElementById('resWorkerProf').textContent  = b.workerProf || '—';
+
+    const phone = String(b.workerPhone || '').replace(/[^0-9]/g, '');
+    document.getElementById('resCallBtn').href = 'tel:' + phone;
+    document.getElementById('resWaBtn').href   = `https://wa.me/2${phone}?text=مرحباً ${b.workerName}، أنا ${b.clientName} صاحب الحجز رقم ${b.refNum}`;
+
+    // ══ حالة الحجز ══
+    const status = b.status || 'pending';
+    updateStatusUI(status, b);
+}
+
+function updateStatusUI(status, b) {
+    const badge        = document.getElementById('resStatusBadge');
+    const tl2          = document.getElementById('tl2');
+    const tl2Label     = document.getElementById('tl2Label');
+    const tl2Sub       = document.getElementById('tl2Sub');
+    const tl3          = document.getElementById('tl3');
+    const tl3Label     = document.getElementById('tl3Label');
+    const tl3Sub       = document.getElementById('tl3Sub');
+    const tl4          = document.getElementById('tl4');
+    const tl4Sub       = document.getElementById('tl4Sub');
+    const completeSection = document.getElementById('completeSection');
+    const ratePrompt   = document.getElementById('ratePrompt');
+
+    // reset
+    completeSection.style.display = 'none';
+    ratePrompt.style.display      = 'none';
+
+    if (status === 'pending' || !status) {
+        badge.className   = 'status-badge status-pending';
+        badge.textContent = '⏳ بانتظار رد العامل';
+        tl2.className = 'tl-dot active'; tl2.textContent = '⏳';
+        tl2Label.textContent = 'انتظار رد العامل';
+        tl2Sub.textContent   = 'العامل لسه مردش — هتستلم إشعار لما يرد';
+        tl3.className = 'tl-dot waiting'; tl3.textContent = '3';
+        tl3Sub.textContent = 'بينتظر القبول الأول';
+        tl4.className = 'tl-dot waiting'; tl4.textContent = '⭐';
+
+    } else if (status === 'مقبول' || status === 'accepted') {
+        badge.className   = 'status-badge status-accepted';
+        badge.textContent = '✅ تم القبول — الشغل قادم!';
+        tl2.className = 'tl-dot done'; tl2.textContent = '✓';
+        tl2Label.textContent = 'العامل قبل الحجز ✅';
+        tl2Sub.textContent   = 'العامل وافق على الموعد';
+        tl3.className = 'tl-dot active'; tl3.textContent = '🔨';
+        tl3Label.textContent = 'جاري تنفيذ الشغل';
+        tl3Sub.textContent   = 'العامل هييجي في الموعد المحدد';
+        tl4.className = 'tl-dot waiting'; tl4.textContent = '⭐';
+        // ورّي زرار التأكيد
+        completeSection.style.display = 'block';
+
+    } else if (status === 'مرفوض' || status === 'rejected') {
+        badge.className   = 'status-badge status-rejected';
+        badge.textContent = '❌ تم الرفض';
+        tl2.className = 'tl-dot fail'; tl2.textContent = '✕';
+        tl2Label.textContent = 'العامل رفض الحجز';
+        tl2Sub.textContent   = 'العامل مش متاح في الموعد ده';
+        tl3.className = 'tl-dot fail'; tl3.textContent = '✕';
+        tl3Sub.textContent = '—';
+        tl4.className = 'tl-dot waiting'; tl4.textContent = '⭐';
+
+    } else if (status === 'مكتمل' || status === 'completed') {
+        badge.className   = 'status-badge status-completed';
+        badge.textContent = '🌟 مكتمل — شكراً!';
+        tl2.className = 'tl-dot done'; tl2.textContent = '✓';
+        tl2Label.textContent = 'العامل قبل الحجز ✅';
+        tl2Sub.textContent   = 'وافق على الموعد';
+        tl3.className = 'tl-dot done'; tl3.textContent = '✓';
+        tl3Label.textContent = 'الشغل اتخلص ✅';
+        tl3Sub.textContent   = 'أكدت إن الشغل اتخلص';
+        tl4.className = 'tl-dot active'; tl4.textContent = '⭐';
+        tl4Sub.textContent = 'قيّم تجربتك دلوقتي!';
+        // ورّي زرار التقييم
+        ratePrompt.style.display = 'block';
+        if (b && b.workerPhone) {
+            // خزّن العامل عشان نروح لصفحته
+            try {
+                sessionStorage.setItem('selectedWorker', JSON.stringify({
+                    name: b.workerName, phone: b.workerPhone,
+                    profession: b.workerProf, whatsapp: b.workerPhone
+                }));
+            } catch {}
+        }
+    }
+}
+
+// ══ تأكيد اكتمال الشغل ══
+async function confirmComplete() {
+    if (!currentBooking) return;
+    if (!confirm('✅ هل تأكد إن الشغل اتخلص فعلاً مع ' + (currentBooking.workerName || 'العامل') + '؟')) return;
+
+    const btn = document.getElementById('completeBtn');
+    btn.disabled = true;
+    btn.innerHTML = '⏳ جاري التأكيد...';
+
+    try {
+        const workerPhone = String(currentBooking.workerPhone || '').replace(/[^0-9]/g,'').slice(-10);
+        await fetch(SCRIPT_URL, {
+            method: 'POST', mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                action: 'updateBookingStatus',
+                refNum: currentBooking.refNum,
+                status: 'مكتمل',
+                workerPhone: workerPhone
+            })
+        });
+
+        // حدّث الـ UI فوراً
+        currentBooking.status = 'مكتمل';
+        updateStatusUI('مكتمل', currentBooking);
+
+    } catch {
+        btn.disabled = false;
+        btn.innerHTML = '🌟 أكد إن الشغل اتخلص';
+        alert('⚠️ مشكلة في الاتصال، حاول تاني');
+    }
+}
+
+function saveRecent(ref, booking) {
+    recentSearches = recentSearches.filter(r => r.ref !== ref);
+    recentSearches.unshift({ ref, workerName: booking.workerName, date: booking.bookDate });
+    recentSearches = recentSearches.slice(0, 5);
+    try { localStorage.setItem('mh_recent_bookings', JSON.stringify(recentSearches)); } catch {}
+    renderRecent();
+}
+
+function renderRecent() {
+    const wrap = document.getElementById('recentWrap');
+    const list = document.getElementById('recentList');
+    if (!recentSearches.length) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+    list.innerHTML = recentSearches.map(r => `
+        <div class="recent-item" onclick="quickSearch('${r.ref}')">
+            <div>
+                <div class="recent-ref">${r.ref}</div>
+                <div class="recent-info">${r.workerName || ''} ${r.date ? '· ' + r.date : ''}</div>
+            </div>
+            <span style="color:var(--muted);font-size:.8rem">←</span>
+        </div>`).join('');
+}
+
+function quickSearch(ref) {
+    document.getElementById('refInput').value = ref;
+    trackBooking();
+}
+
+// منع الزوم
+document.addEventListener('touchstart', e => { if(e.touches.length > 1) e.preventDefault(); }, {passive:false});
+</script>
+    <script>
+    // ══ Offline Detection ══
+    (function(){
+        var bar = document.getElementById('offlineBar');
+        var txt = document.getElementById('offlineBarText');
+        if (!bar) return;
+
+        function setOffline(){
+            bar.classList.add('show');
+            // ازاح المحتوى للأسفل
+            var header = document.querySelector('header');
+            if (header) header.style.top = '32px';
+        }
+        function setOnline(){
+            txt.textContent = '✅ عاد الاتصال!';
+            bar.style.background = 'linear-gradient(135deg,rgba(52,211,153,0.95),rgba(6,78,59,0.95))';
+            setTimeout(function(){
+                bar.classList.remove('show');
+                var header = document.querySelector('header');
+                if (header) header.style.top = '';
+            }, 2000);
+        }
+
+        if (!navigator.onLine) setOffline();
+        window.addEventListener('offline', setOffline);
+        window.addEventListener('online', setOnline);
+    })();
+    </script>
+
+    <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});</script>
+</body>
+</html>

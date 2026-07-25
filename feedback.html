@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>رأيك في مهارة</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <meta name="theme-color" content="#8b5cf6">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #05050d;
+            --surface: #0d0d18;
+            --card: #111120;
+            --border: rgba(139, 92, 246, 0.18);
+            --border-strong: rgba(139, 92, 246, 0.4);
+            --accent: #9b6df8;
+            --accent2: #22d3ee;
+            --text: #f0f0ff;
+            --muted: #8896b0;
+            --green: #34d399;
+        }
+        html, body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* ══ خلفية ══ */
+        .bg-canvas {
+            position: fixed; inset: 0; z-index: 0; overflow: hidden;
+        }
+        .bg-canvas::before {
+            content: '';
+            position: absolute; inset: -50%;
+            background:
+                radial-gradient(ellipse 55% 45% at 15% 15%, rgba(124,58,237,0.14) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 60% at 82% 72%, rgba(8,145,178,0.11) 0%, transparent 60%),
+                radial-gradient(ellipse 35% 30% at 50% 50%, rgba(217,119,6,0.07) 0%, transparent 60%);
+            animation: bgShift 18s ease-in-out infinite alternate;
+        }
+        @keyframes bgShift {
+            0% { transform: scale(1) rotate(0deg); }
+            100% { transform: scale(1.12) rotate(4deg); }
+        }
+        .bg-grid {
+            position: fixed; inset: 0; z-index: 0;
+            background-image:
+                linear-gradient(rgba(139,92,246,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139,92,246,0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+            animation: gridScroll 25s linear infinite;
+            mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black 30%, transparent 100%);
+        }
+        @keyframes gridScroll {
+            0% { background-position: 0 0; }
+            100% { background-position: 48px 48px; }
+        }
+        .orb {
+            position: fixed; border-radius: 50%;
+            filter: blur(70px); opacity: 0.28;
+            animation: orbFloat 22s ease-in-out infinite;
+            pointer-events: none; z-index: 0;
+        }
+        .orb-1 { width: 320px; height: 320px; background: radial-gradient(circle,#7c3aed,transparent 70%); top: -10%; right: -5%; }
+        .orb-2 { width: 260px; height: 260px; background: radial-gradient(circle,#0891b2,transparent 70%); bottom: 18%; left: -8%; animation-delay: 6s; }
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0,0) scale(1); }
+            33% { transform: translate(25px,-35px) scale(1.08); }
+            66% { transform: translate(-18px,22px) scale(0.94); }
+        }
+
+        /* ══ HEADER ══ */
+        header {
+            position: fixed; top: 0; z-index: 100;
+            width: 100%;
+            animation: slideDown 0.6s ease-out;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-100%); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.2rem;
+            background: rgba(10,10,15,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.4rem; font-weight: 900;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex; align-items: center; gap: 0.4rem;
+            text-decoration: none;
+        }
+        .logo-icon { font-size: 1.6rem; filter: drop-shadow(0 0 10px rgba(139,92,246,0.8)); animation: iconPulse 3s ease-in-out infinite; }
+        @keyframes iconPulse {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(139,92,246,0.8)); }
+            50% { filter: drop-shadow(0 0 20px rgba(6,182,212,0.9)); }
+        }
+        .nav-back {
+            color: var(--muted); text-decoration: none;
+            font-size: 0.85rem; padding: 0.4rem 0.8rem;
+            border: 1px solid var(--border); border-radius: 20px;
+            transition: all 0.3s; display: flex; align-items: center; gap: 0.3rem;
+        }
+        .nav-back:hover { color: var(--accent); border-color: var(--border-strong); background: rgba(139,92,246,0.08); }
+
+        /* ══ PAGE WRAPPER ══ */
+        .page-wrap {
+            position: relative; z-index: 10;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center;
+            padding: 5.5rem 1.2rem 3rem;
+        }
+
+        /* ══ CARD ══ */
+        .feedback-card {
+            width: 100%; max-width: 480px;
+            background: rgba(17,17,32,0.9);
+            border: 1px solid var(--border-strong);
+            border-radius: 24px;
+            padding: 2rem 1.5rem;
+            box-shadow: 0 0 60px rgba(139,92,246,0.12), 0 20px 60px rgba(0,0,0,0.5);
+            backdrop-filter: blur(20px);
+        }
+
+        /* ══ STEPS ══ */
+        .step { display: none; animation: stepIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+        .step.active { display: block; }
+        @keyframes stepIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ══ EMOJI HEADER ══ */
+        .step-emoji {
+            text-align: center;
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            animation: emojiBounce 1s cubic-bezier(0.34,1.56,0.64,1);
+            display: block;
+        }
+        @keyframes emojiBounce {
+            0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+            60% { transform: scale(1.2) rotate(5deg); }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+        .step-title {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.35rem; font-weight: 900;
+            text-align: center; margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff, #c4b5fd);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .step-sub {
+            text-align: center; color: var(--muted);
+            font-size: 0.88rem; margin-bottom: 1.8rem; line-height: 1.6;
+        }
+
+        /* ══ YES/NO BUTTONS ══ */
+        .yn-wrap {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 1rem; margin-top: 0.5rem;
+        }
+        .yn-btn {
+            padding: 1.2rem 1rem;
+            border-radius: 16px;
+            border: 2px solid var(--border);
+            background: rgba(10,10,20,0.5);
+            color: var(--text);
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.1rem; font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+            display: flex; flex-direction: column;
+            align-items: center; gap: 0.4rem;
+        }
+        .yn-btn .yn-icon { font-size: 1.8rem; }
+        .yn-btn:hover { transform: translateY(-4px) scale(1.03); }
+        .yn-btn.yes:hover, .yn-btn.yes.selected {
+            border-color: var(--green);
+            background: rgba(52,211,153,0.1);
+            box-shadow: 0 0 20px rgba(52,211,153,0.25);
+            color: var(--green);
+        }
+        .yn-btn.no:hover, .yn-btn.no.selected {
+            border-color: #f87171;
+            background: rgba(248,113,113,0.1);
+            box-shadow: 0 0 20px rgba(248,113,113,0.2);
+            color: #f87171;
+        }
+
+        /* ══ STARS ══ */
+        .stars-wrap {
+            display: flex; justify-content: center;
+            gap: 0.8rem; margin: 1rem 0 1.5rem;
+            direction: ltr;
+        }
+        .star {
+            font-size: 2.5rem; cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+            filter: grayscale(1) opacity(0.35);
+            user-select: none;
+        }
+        .star.active, .star.hover {
+            filter: grayscale(0) opacity(1);
+            transform: scale(1.2) rotate(-5deg);
+            text-shadow: 0 0 20px rgba(251,191,36,0.8);
+        }
+        .star-label {
+            text-align: center; font-size: 0.9rem;
+            color: var(--muted); min-height: 1.4rem;
+            transition: all 0.3s;
+        }
+        .star-label.show { color: #fbbf24; font-weight: 700; }
+
+        /* ══ TEXTAREA ══ */
+        .feedback-textarea {
+            width: 100%;
+            background: rgba(10,10,20,0.7);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1rem;
+            color: var(--text);
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.95rem;
+            resize: none;
+            outline: none;
+            min-height: 130px;
+            transition: all 0.3s;
+            line-height: 1.7;
+        }
+        .feedback-textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(139,92,246,0.15);
+            background: rgba(10,10,20,0.9);
+        }
+        .feedback-textarea::placeholder { color: var(--muted); }
+
+        /* ══ SEND BUTTON ══ */
+        .send-btn {
+            width: 100%; margin-top: 1rem;
+            padding: 1rem;
+            border: none; border-radius: 14px;
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.05rem; font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 0 30px rgba(37,211,102,0.3), 0 4px 15px rgba(0,0,0,0.3);
+            position: relative; overflow: hidden;
+        }
+        .send-btn::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+        .send-btn:hover::before { transform: translateX(100%); }
+        .send-btn:hover { transform: translateY(-3px); box-shadow: 0 0 50px rgba(37,211,102,0.4), 0 10px 30px rgba(0,0,0,0.4); }
+        .send-btn:active { transform: scale(0.97); }
+        .send-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        /* ══ NEXT BUTTON ══ */
+        .next-btn {
+            width: 100%; margin-top: 1.2rem;
+            padding: 0.9rem;
+            border: none; border-radius: 14px;
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            color: white;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem; font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 25px rgba(139,92,246,0.3);
+            display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+        }
+        .next-btn:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(139,92,246,0.5); }
+        .next-btn:active { transform: scale(0.97); }
+        .next-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+        /* ══ PROGRESS DOTS ══ */
+        .progress-dots {
+            display: flex; justify-content: center; gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .pdot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--border); transition: all 0.4s;
+        }
+        .pdot.active { background: var(--accent); width: 24px; border-radius: 4px; box-shadow: 0 0 10px rgba(139,92,246,0.6); }
+        .pdot.done { background: var(--green); }
+
+        /* ══ LOADING SCREEN (Sending) ══ */
+        #sendingOverlay {
+            display: none;
+            position: fixed; inset: 0; z-index: 9999;
+            background: rgba(5,5,13,0.97);
+            flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 1.5rem;
+        }
+        #sendingOverlay.show { display: flex; }
+        .sending-emoji {
+            font-size: 4rem;
+            animation: sendingBounce 0.8s ease-in-out infinite alternate;
+        }
+        @keyframes sendingBounce {
+            from { transform: translateY(0) scale(1); }
+            to { transform: translateY(-12px) scale(1.1); }
+        }
+        .sending-text {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.3rem; font-weight: 700;
+            color: var(--text);
+        }
+        .sending-bar-wrap {
+            width: 220px; height: 6px;
+            background: rgba(139,92,246,0.15);
+            border-radius: 3px; overflow: hidden;
+        }
+        .sending-bar {
+            height: 100%; border-radius: 3px;
+            background: linear-gradient(90deg, #8b5cf6, #06b6d4);
+            width: 0%;
+            animation: barFill 2.2s cubic-bezier(0.4,0,0.2,1) forwards;
+        }
+        @keyframes barFill {
+            0% { width: 0%; }
+            60% { width: 80%; }
+            85% { width: 95%; }
+            100% { width: 100%; }
+        }
+
+        /* ══ THANK YOU SCREEN ══ */
+        #thankYouScreen {
+            display: none;
+            position: fixed; inset: 0; z-index: 9998;
+            background: var(--bg);
+            flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 1rem; padding: 2rem;
+            text-align: center;
+        }
+        #thankYouScreen.show { display: flex; }
+        .ty-emoji {
+            font-size: 5rem;
+            animation: tyBounce 0.8s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        @keyframes tyBounce {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .ty-title {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.8rem; font-weight: 900;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .ty-msg {
+            color: var(--muted); font-size: 0.95rem;
+            line-height: 1.7; max-width: 320px;
+        }
+        .ty-phone {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.7rem 1.5rem;
+            background: rgba(37,211,102,0.1);
+            border: 1px solid rgba(37,211,102,0.3);
+            border-radius: 50px;
+            color: #34d399; font-weight: 700; font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .ty-phone:hover { background: rgba(37,211,102,0.2); transform: scale(1.03); }
+        .ty-redirecting {
+            color: var(--muted); font-size: 0.8rem;
+            display: flex; align-items: center; gap: 0.4rem;
+        }
+        .ty-countdown {
+            font-weight: 900; color: var(--accent);
+            font-size: 1rem;
+            animation: countdownPop 1s cubic-bezier(0.34,1.56,0.64,1) infinite;
+        }
+        @keyframes countdownPop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+        /* Bye wave animation */
+        .bye-wave {
+            display: none;
+            font-size: 5rem;
+            animation: waveBye 1.5s ease-in-out forwards;
+        }
+        @keyframes waveBye {
+            0% { transform: rotate(0deg) scale(1); opacity: 1; }
+            20% { transform: rotate(30deg) scale(1.1); }
+            40% { transform: rotate(-20deg) scale(1.05); }
+            60% { transform: rotate(25deg) scale(1.08); }
+            80% { transform: rotate(-10deg) scale(1); }
+            90% { transform: rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: scale(0) rotate(360deg); opacity: 0; }
+        }
+
+        /* ══ ALREADY RATED ══ */
+        #alreadyRatedScreen {
+            display: none;
+            position: fixed; inset: 0; z-index: 9997;
+            background: var(--bg);
+            flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 1.2rem; padding: 2rem; text-align: center;
+        }
+        #alreadyRatedScreen.show { display: flex; }
+        .ar-emoji { font-size: 4rem; animation: tyBounce 0.7s cubic-bezier(0.34,1.56,0.64,1); }
+        .ar-title { font-family: 'Cairo', sans-serif; font-size: 1.6rem; font-weight: 900; color: var(--text); }
+        .ar-msg { color: var(--muted); font-size: 0.9rem; line-height: 1.7; max-width: 280px; }
+        .ar-btn {
+            padding: 0.8rem 1.8rem;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            color: white; font-family: 'Cairo', sans-serif;
+            font-size: 1rem; font-weight: 700;
+            cursor: pointer; transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(139,92,246,0.3);
+            text-decoration: none;
+        }
+        .ar-btn:hover { transform: translateY(-3px); box-shadow: 0 0 40px rgba(139,92,246,0.5); }
+
+        /* ══ Particles ══ */
+        .particle-container {
+            position: fixed; inset: 0; pointer-events: none; z-index: 9996; overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            animation: particleFly 1.2s ease-out forwards;
+        }
+        @keyframes particleFly {
+            0% { transform: translate(0,0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        @media (max-width: 480px) {
+            .feedback-card { padding: 1.5rem 1.2rem; }
+            .step-emoji { font-size: 3rem; }
+            .step-title { font-size: 1.15rem; }
+            .star { font-size: 2rem; }
+        }
+    
+        
+        /* ══ TOP NAV ══ */
+        header { position: fixed; top: 0; left: 0; right: 0; z-index: 200; }
+        nav:first-of-type {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            padding: 0.75rem 1.1rem !important;
+            background: rgba(10,10,15,0.92) !important;
+            backdrop-filter: blur(20px) !important;
+            border-bottom: 1px solid rgba(139,92,246,0.15) !important;
+        }
+        .top-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.4rem 0.85rem;
+            border-radius: 20px;
+            border: 1px solid rgba(139,92,246,0.2);
+            background: rgba(139,92,246,0.07);
+            transition: all 0.25s;
+            white-space: nowrap;
+        }
+        .top-back-btn:hover { color: var(--accent); border-color: rgba(139,92,246,0.45); background: rgba(139,92,246,0.13); }
+        .top-settings-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(139,92,246,0.09);
+            border: 1px solid rgba(139,92,246,0.25);
+            text-decoration: none;
+            color: #9b6df8;
+            transition: all 0.25s;
+            flex-shrink: 0;
+        }
+        .top-settings-btn:hover { background: rgba(139,92,246,0.2); border-color: rgba(139,92,246,0.5); transform: rotate(35deg); }
+        nav > .logo, nav > div.logo { display: none !important; }
+
+        
+        /* ══ OFFLINE BANNER ══ */
+        .offline-bar {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 9999;
+            background: linear-gradient(135deg, rgba(239,68,68,0.95), rgba(185,28,28,0.95));
+            color: white;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.45rem 1rem;
+            transform: translateY(-100%);
+            transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .offline-bar.show { transform: translateY(0); }
+        .offline-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: rgba(255,255,255,0.7);
+            animation: offBlink 1.2s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+        @keyframes offBlink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+        </style>
+    <script src="mahara-settings.js"></script>
+</head>
+<body>
+
+    <!-- Offline Bar -->
+    <div class="offline-bar" id="offlineBar">
+        <span class="offline-dot"></span>
+        <span id="offlineBarText">أنت غير متصل بالإنترنت</span>
+    </div>
+
+    <!-- خلفية -->
+    <div class="bg-canvas"></div>
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <!-- هيدر -->
+    <header>
+        <nav>
+        <a href="index.html" class="top-back-btn" data-i18n="home">🏠 الرئيسية</a>
+        <div class="logo"><span class="logo-icon">⚡</span> مهارة</div>
+        <a href="settings.html" class="top-settings-btn" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;display:block"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
+    </nav>
+    </header>
+
+    <!-- Particle Container -->
+    <div class="particle-container" id="particleContainer"></div>
+
+    <!-- ══ ALREADY RATED SCREEN ══ -->
+    <div id="alreadyRatedScreen">
+        <span class="ar-emoji">😊</span>
+        <div class="ar-title">شكراً على رأيك!</div>
+        <div class="ar-msg">انت قولت رأيك في المنصة قبل كده. بنقدر كل كلمة قولتها 💜</div>
+        <a href="index.html" class="ar-btn" data-i18n="home">🏠 الرئيسية</a>
+    </div>
+
+    <!-- ══ SENDING OVERLAY ══ -->
+    <div id="sendingOverlay">
+        <span class="sending-emoji">📨</span>
+        <div class="sending-text">بنبعت رأيك للفريق...</div>
+        <div class="sending-bar-wrap">
+            <div class="sending-bar" id="sendingBar"></div>
+        </div>
+    </div>
+
+    <!-- ══ THANK YOU SCREEN ══ -->
+    <div id="thankYouScreen">
+        <span class="ty-emoji">🎉</span>
+        <div class="ty-title">شكراً جزيلاً!</div>
+        <div class="ty-msg">رأيك وصل لصُنّاع المنصة. لو حابب تساعدنا في تكملة مشروع المنصة تواصل معنا!</div>
+        <a href="https://wa.me/201096727009" class="ty-phone" target="_blank">
+            <span>📞</span> 01096727009
+        </a>
+        <div class="ty-redirecting">
+            <span>بيرجعك للرئيسية خلال</span>
+            <span class="ty-countdown" id="tyCountdown">5</span>
+            <span>ثواني</span>
+        </div>
+        <span class="bye-wave" id="byeWave">👋</span>
+    </div>
+
+    <!-- ══ FEEDBACK CARD ══ -->
+    <div class="page-wrap">
+        <div class="feedback-card" id="feedbackCard">
+
+            <!-- Progress Dots -->
+            <div class="progress-dots">
+                <div class="pdot active" id="dot0"></div>
+                <div class="pdot" id="dot1"></div>
+                <div class="pdot" id="dot2"></div>
+            </div>
+
+            <!-- ══ STEP 1: Used it? ══ -->
+            <div class="step active" id="step0">
+                <span class="step-emoji">👋</span>
+                <div class="step-title">مرحباً بيك في مهارة!</div>
+                <div class="step-sub">
+                    استخدمت منصة مهارة؟<br>
+                    <span style="color:#a78bfa;font-size:0.85rem;">نحتاج رأيك عشان نتحسن ليك 💜</span>
+                </div>
+                <div class="yn-wrap">
+                    <button class="yn-btn yes" onclick="selectYN('yes')">
+                        <span class="yn-icon">✅</span>
+                        <span>أيوه</span>
+                    </button>
+                    <button class="yn-btn no" onclick="selectYN('no')">
+                        <span class="yn-icon">❌</span>
+                        <span>لأ</span>
+                    </button>
+                </div>
+                <button class="next-btn" id="nextBtn0" onclick="goStep(1)" disabled>
+                    التالي ←
+                </button>
+            </div>
+
+            <!-- ══ STEP 2: Rating ══ -->
+            <div class="step" id="step1">
+                <span class="step-emoji">⭐</span>
+                <div class="step-title">عجبتك منصة مهارة؟</div>
+                <div class="step-sub">ديها تقييم من 1 لـ 5 نجوم</div>
+                <div class="stars-wrap" id="starsWrap">
+                    <span class="star" data-v="1" onclick="selectStar(1)" onmouseenter="hoverStar(1)" onmouseleave="unhoverStar()">⭐</span>
+                    <span class="star" data-v="2" onclick="selectStar(2)" onmouseenter="hoverStar(2)" onmouseleave="unhoverStar()">⭐</span>
+                    <span class="star" data-v="3" onclick="selectStar(3)" onmouseenter="hoverStar(3)" onmouseleave="unhoverStar()">⭐</span>
+                    <span class="star" data-v="4" onclick="selectStar(4)" onmouseenter="hoverStar(4)" onmouseleave="unhoverStar()">⭐</span>
+                    <span class="star" data-v="5" onclick="selectStar(5)" onmouseenter="hoverStar(5)" onmouseleave="unhoverStar()">⭐</span>
+                </div>
+                <div class="star-label" id="starLabel">اختار عدد النجوم</div>
+                <button class="next-btn" id="nextBtn1" onclick="goStep(2)" disabled style="margin-top:1.5rem;">
+                    التالي ←
+                </button>
+            </div>
+
+            <!-- ══ STEP 3: Suggestion ══ -->
+            <div class="step" id="step2">
+                <span class="step-emoji">💡</span>
+                <div class="step-title">رأيك يهمنا!</div>
+                <div class="step-sub">
+                    بنسمع جميع اقتراحات المستخدمين 🙏<br>
+                    <span style="color:#a78bfa;font-size:0.85rem;">شارك اقتراحك معنا</span>
+                </div>
+                <textarea
+                    class="feedback-textarea"
+                    id="feedbackText"
+                    placeholder="اكتب اقتراحك أو رأيك هنا...✍️"
+                    maxlength="500"
+                ></textarea>
+                <div style="text-align:left;font-size:0.75rem;color:var(--muted);margin-top:0.4rem;">
+                    <span id="charCount">0</span>/500
+                </div>
+                <button class="send-btn" id="sendBtn" onclick="sendFeedback()">
+                    <span>📤</span>
+                    ابعت رأيك لصُنّاع المنصة
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+    // ══ STATE ══
+    let selectedYN = null;
+    let selectedRating = 0;
+    const PHONE = '201096727009';
+    const FEEDBACK_KEY = 'mh_feedback_sent';
+
+    // ══ Check Already Rated ══
+    window.addEventListener('DOMContentLoaded', () => {
+        const sent = localStorage.getItem(FEEDBACK_KEY);
+        if (sent) {
+            // Check if just sent (within last 10 minutes) → show thank you
+            const justSent = (Date.now() - parseInt(sent)) < 10 * 60 * 1000;
+            if (justSent) {
+                showThankYou();
+            } else {
+                document.getElementById('alreadyRatedScreen').classList.add('show');
+                document.querySelector('.page-wrap').style.display = 'none';
+            }
+        }
+    });
+
+    // ══ Progress Dots ══
+    function updateDots(step) {
+        for (let i = 0; i < 3; i++) {
+            const d = document.getElementById('dot' + i);
+            d.className = 'pdot';
+            if (i < step) d.classList.add('done');
+            else if (i === step) d.classList.add('active');
+        }
+    }
+
+    // ══ Step Navigation ══
+    function goStep(n) {
+        // hide all
+        document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+        const el = document.getElementById('step' + n);
+        // force reflow for animation
+        void el.offsetWidth;
+        el.classList.add('active');
+        updateDots(n);
+        // scroll to top of card
+        document.querySelector('.feedback-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ══ Step 1: YN Select ══
+    function selectYN(v) {
+        selectedYN = v;
+        document.querySelectorAll('.yn-btn').forEach(b => b.classList.remove('selected'));
+        document.querySelector('.yn-btn.' + v).classList.add('selected');
+        document.getElementById('nextBtn0').disabled = false;
+        spawnParticles(event);
+    }
+
+    // ══ Step 2: Stars ══
+    const starLabels = ['', '😕 محتاج تحسين', '🙂 مقبول', '😊 كويس', '😄 كويس جداً', '🤩 ممتاز!'];
+
+    function selectStar(v) {
+        selectedRating = v;
+        renderStars(v);
+        const lbl = document.getElementById('starLabel');
+        lbl.textContent = starLabels[v];
+        lbl.className = 'star-label show';
+        document.getElementById('nextBtn1').disabled = false;
+        spawnParticles(event);
+    }
+    function hoverStar(v) { renderStars(v, true); }
+    function unhoverStar() { renderStars(selectedRating, false); }
+    function renderStars(v, isHover) {
+        document.querySelectorAll('.star').forEach((s, i) => {
+            s.classList.remove('active', 'hover');
+            if (i < v) s.classList.add(isHover ? 'hover' : 'active');
+        });
+    }
+
+    // ══ Textarea counter ══
+    document.addEventListener('DOMContentLoaded', () => {
+        const ta = document.getElementById('feedbackText');
+        if (ta) {
+            ta.addEventListener('input', () => {
+                document.getElementById('charCount').textContent = ta.value.length;
+            });
+        }
+    });
+
+    // ══ Send Feedback ══
+    function sendFeedback() {
+        const text = document.getElementById('feedbackText').value.trim();
+        const usedPlatform = selectedYN === 'yes' ? 'أيوه' : 'لأ';
+        const stars = '⭐'.repeat(selectedRating) + ` (${selectedRating}/5)`;
+        const suggestion = text || '(لم يكتب اقتراح)';
+
+        const msg = `🌟 *رأي جديد في منصة مهارة*\n\n` +
+                    `✅ استخدم المنصة: *${usedPlatform}*\n` +
+                    `⭐ التقييم: *${stars}*\n` +
+                    `💡 الاقتراح:\n${suggestion}`;
+
+        const waURL = `https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`;
+
+        // Mark as sent
+        localStorage.setItem(FEEDBACK_KEY, Date.now());
+
+        // Disable button
+        document.getElementById('sendBtn').disabled = true;
+
+        // Show sending overlay
+        const overlay = document.getElementById('sendingOverlay');
+        overlay.classList.add('show');
+
+        // Reset bar animation
+        const bar = document.getElementById('sendingBar');
+        bar.style.animation = 'none';
+        void bar.offsetWidth;
+        bar.style.animation = 'barFill 2s cubic-bezier(0.4,0,0.2,1) forwards';
+
+        // After short delay: open WhatsApp directly then show thank you
+        setTimeout(() => {
+            overlay.classList.remove('show');
+            window.location.href = waURL; // same tab — no white page popup
+        }, 2000);
+
+        // When user comes back (via browser back or after WA), show thank you
+        window.addEventListener('pageshow', () => {
+            showThankYou();
+        }, { once: true });
+    }
+
+    function showThankYou() {
+        const ty = document.getElementById('thankYouScreen');
+        ty.classList.add('show');
+        launchConfetti();
+
+        // Countdown
+        let count = 5;
+        const el = document.getElementById('tyCountdown');
+        const interval = setInterval(() => {
+            count--;
+            el.textContent = count;
+            if (count <= 0) {
+                clearInterval(interval);
+                // Show bye wave
+                const wave = document.getElementById('byeWave');
+                wave.style.display = 'block';
+                ty.querySelector('.ty-emoji').style.display = 'none';
+                ty.querySelector('.ty-title').style.display = 'none';
+                ty.querySelector('.ty-msg').style.display = 'none';
+                ty.querySelector('.ty-phone').style.display = 'none';
+                ty.querySelector('.ty-redirecting').style.display = 'none';
+                // After wave animation done, redirect
+                setTimeout(() => {
+                    ty.classList.remove('show');
+                    window.location.href = 'index.html';
+                }, 1600);
+            }
+        }, 1000);
+    }
+
+    // ══ Confetti ══
+    function launchConfetti() {
+        const colors = ['#8b5cf6','#06b6d4','#fbbf24','#34d399','#f87171','#a78bfa'];
+        const container = document.getElementById('particleContainer');
+        for (let i = 0; i < 60; i++) {
+            setTimeout(() => {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 10 + 5;
+                p.style.cssText = `
+                    width:${size}px;height:${size}px;
+                    background:${colors[Math.floor(Math.random()*colors.length)]};
+                    left:${Math.random()*100}vw;
+                    top:${Math.random()*50+25}vh;
+                    --tx:${(Math.random()-0.5)*300}px;
+                    --ty:${(Math.random()-0.5)*300}px;
+                    border-radius:${Math.random()>0.5?'50%':'3px'};
+                `;
+                container.appendChild(p);
+                setTimeout(() => p.remove(), 1300);
+            }, i * 30);
+        }
+    }
+
+    // ══ Micro particles on click ══
+    function spawnParticles(e) {
+        if (!e || !e.clientX) return;
+        const colors = ['#8b5cf6','#06b6d4','#fbbf24'];
+        const container = document.getElementById('particleContainer');
+        for (let i = 0; i < 8; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.cssText = `
+                width:6px;height:6px;
+                background:${colors[Math.floor(Math.random()*colors.length)]};
+                left:${e.clientX}px;top:${e.clientY}px;
+                --tx:${(Math.random()-0.5)*100}px;
+                --ty:${(Math.random()-0.5)*100}px;
+                animation-duration:0.8s;
+            `;
+            container.appendChild(p);
+            setTimeout(() => p.remove(), 900);
+        }
+    }
+    </script>
+    <script>
+    // ══ Offline Detection ══
+    (function(){
+        var bar = document.getElementById('offlineBar');
+        var txt = document.getElementById('offlineBarText');
+        if (!bar) return;
+
+        function setOffline(){
+            bar.classList.add('show');
+            // ازاح المحتوى للأسفل
+            var header = document.querySelector('header');
+            if (header) header.style.top = '32px';
+        }
+        function setOnline(){
+            txt.textContent = '✅ عاد الاتصال!';
+            bar.style.background = 'linear-gradient(135deg,rgba(52,211,153,0.95),rgba(6,78,59,0.95))';
+            setTimeout(function(){
+                bar.classList.remove('show');
+                var header = document.querySelector('header');
+                if (header) header.style.top = '';
+            }, 2000);
+        }
+
+        if (!navigator.onLine) setOffline();
+        window.addEventListener('offline', setOffline);
+        window.addEventListener('online', setOnline);
+    })();
+    </script>
+
+    <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});</script>
+</body>
+</html>
