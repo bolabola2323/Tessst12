@@ -1,0 +1,4006 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <script>
+        // لو مفيش نت — روح لصفحة الأوفلاين فوراً
+        if (!navigator.onLine) {
+            window.location.replace('offline.html');
+        }
+        window.addEventListener('offline', function() {
+            window.location.replace('offline.html');
+        });
+    </script>
+    
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Mahara_مهارة</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#8b5cf6">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="مهارة">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        html { overflow-x: hidden; }
+        body { min-height: 100vh; overflow-y: auto; overflow-x: hidden; position: relative; }
+
+        /* منع الزوم التلقائي في الموبايل (خصوصاً آيفون) لما الكيبورد يفتح على أي input/textarea/select */
+        @media (max-width: 768px) {
+            input, textarea, select {
+                font-size: 16px !important;
+            }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #05050d;
+            --surface: #0d0d18;
+            --card: #111120;
+            --card-hover: #161628;
+            --border: rgba(139, 92, 246, 0.18);
+            --border-strong: rgba(139, 92, 246, 0.4);
+            --accent: #9b6df8;
+            --accent2: #22d3ee;
+            --accent3: #fbbf24;
+            --green: #34d399;
+            --text: #f0f0ff;
+            --muted: #8896b0;
+            --glow: rgba(155, 109, 248, 0.5);
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* ══ خلفية ══ */
+        .bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .bg-canvas::before {
+            content: '';
+            position: absolute;
+            inset: -50%;
+            background:
+                radial-gradient(ellipse 55% 45% at 15% 15%, rgba(124,58,237,0.14) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 60% at 82% 72%, rgba(8,145,178,0.11) 0%, transparent 60%),
+                radial-gradient(ellipse 35% 30% at 50% 50%, rgba(217,119,6,0.07) 0%, transparent 60%);
+            animation: bgShift 18s ease-in-out infinite alternate;
+        }
+        @keyframes bgShift {
+            0% { transform: scale(1) rotate(0deg); }
+            100% { transform: scale(1.12) rotate(4deg); }
+        }
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(139,92,246,0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139,92,246,0.035) 1px, transparent 1px);
+            background-size: 48px 48px;
+            animation: gridScroll 25s linear infinite;
+            mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black 30%, transparent 100%);
+        }
+        @keyframes gridScroll {
+            0% { background-position: 0 0; }
+            100% { background-position: 48px 48px; }
+        }
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.28;
+            animation: orbFloat 22s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .orb-1 { width: 320px; height: 320px; background: radial-gradient(circle,#7c3aed,transparent 70%); top: -10%; right: -5%; animation-delay: 0s; }
+        .orb-2 { width: 260px; height: 260px; background: radial-gradient(circle,#0891b2,transparent 70%); bottom: 18%; left: -8%; animation-delay: 6s; }
+        .orb-3 { width: 180px; height: 180px; background: radial-gradient(circle,#d97706,transparent 70%); top: 62%; right: 12%; animation-delay: 12s; opacity: 0.14; }
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(25px, -35px) scale(1.08); }
+            66% { transform: translate(-18px, 22px) scale(0.94); }
+        }
+
+        /* ══ HEADER ══ */
+        header {
+            position: fixed;
+            top: 0;
+            z-index: 100;
+            padding: 0;
+            animation: slideDown 0.6s ease-out;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-100%); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.2rem;
+            background: rgba(10, 10, 15, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .logo-icon {
+            font-size: 1.6rem;
+            filter: drop-shadow(0 0 10px rgba(139,92,246,0.8));
+            animation: iconPulse 3s ease-in-out infinite;
+        }
+        @keyframes iconPulse {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(139,92,246,0.8)); }
+            50% { filter: drop-shadow(0 0 20px rgba(6,182,212,0.9)); }
+        }
+        .nav-links {
+            display: flex;
+            gap: 0.3rem;
+            list-style: none;
+            align-items: center;
+            flex-wrap: nowrap;
+            overflow: visible;
+        }
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.78rem;
+            padding: 0.4rem 0.65rem;
+            border-radius: 20px;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--accent);
+            border-color: var(--border);
+            background: rgba(139,92,246,0.08);
+        }
+        .feedback-nav-link {
+            color: var(--muted);
+        }
+        /* على الموبايل — خفّف الـ nav */
+        @media (max-width: 480px) {
+            .nav-links a {
+                font-size: 0.72rem;
+                padding: 0.35rem 0.5rem;
+            }
+            .logo { font-size: 1.1rem; }
+            .logo-icon { font-size: 1.3rem; }
+            nav { padding: 0.75rem 1rem; }
+        }
+
+        /* ══ HERO ══ */
+        .hero {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 3.5rem 1.5rem 2rem;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            background: rgba(139,92,246,0.1);
+            border: 1px solid rgba(139,92,246,0.3);
+            border-radius: 50px;
+            font-size: 0.75rem;
+            color: #a78bfa;
+            margin-bottom: 1.5rem;
+            animation: fadeIn 1s ease-out;
+        }
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #a78bfa;
+            animation: blinkDot 2s ease-in-out infinite;
+        }
+        @keyframes blinkDot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+        .hero h1 {
+            font-family: 'Cairo', sans-serif;
+            font-size: clamp(1.8rem, 6vw, 3rem);
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            animation: slideUp 0.8s ease-out 0.1s backwards;
+        }
+        .hero h1 .line1 {
+            display: block;
+            background: linear-gradient(135deg, #fff 0%, #e2e8f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero h1 .line2 {
+            display: block;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 200%;
+            animation: gradientMove 4s ease-in-out infinite;
+        }
+        @keyframes gradientMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hero p {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            animation: slideUp 0.8s ease-out 0.2s backwards;
+        }
+        /* ══ زرار بيحمل ══ */
+        .cta-btn.syncing {
+            position: relative; overflow: hidden;
+            opacity: 0.85;
+        }
+        .cta-btn.syncing::after {
+            content: '';
+            position: absolute; top: 0; left: -100%;
+            width: 60%; height: 100%;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(255,255,255,0.15) 50%,
+                transparent 100%);
+            animation: ctaWave 1.2s ease-in-out infinite;
+        }
+        @keyframes ctaWave {
+            0%   { left: -60%; }
+            100% { left: 110%; }
+        }
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.9rem 2rem;
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 0 30px rgba(139,92,246,0.4), 0 4px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            animation: slideUp 0.8s ease-out 0.3s backwards;
+            position: relative;
+            overflow: hidden;
+        }
+        .cta-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+        .cta-btn:hover::before { transform: translateX(100%); }
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 50px rgba(139,92,246,0.6), 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        /* ══ زرار تحميل التطبيق ══ */
+        .download-app-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.85rem 1.6rem;
+            background: linear-gradient(135deg, rgba(34,211,238,0.15), rgba(34,211,238,0.05));
+            border: 1px solid rgba(34,211,238,0.45);
+            border-radius: 50px;
+            color: var(--accent2);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 0 20px rgba(34,211,238,0.2), 0 4px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .download-app-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent, rgba(34,211,238,0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+        .download-app-btn:hover::before { transform: translateX(100%); }
+        .download-app-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 35px rgba(34,211,238,0.4), 0 8px 25px rgba(0,0,0,0.4);
+            border-color: rgba(34,211,238,0.7);
+        }
+        .download-app-btn:active { transform: scale(0.97); }
+        .dl-icon { font-size: 1.3rem; }
+        .dl-text { display: flex; flex-direction: column; text-align: right; line-height: 1.2; }
+        .dl-title { font-size: 0.95rem; font-weight: 800; color: #fff; }
+        .dl-sub { font-size: 0.72rem; color: var(--accent2); opacity: 0.85; }
+        .dl-arrow { font-size: 1rem; opacity: 0.7; }
+
+
+        /* ══ FLOATING SETTINGS BTN ══ */
+        .settings-fab {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 1.2rem;
+            z-index: 300;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: rgba(13,13,24,0.92);
+            border: 1px solid rgba(139,92,246,0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 0 0 rgba(139,92,246,0.4);
+            backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+            animation: fabPulse 3s ease-in-out infinite;
+        }
+        .settings-fab:hover {
+            transform: scale(1.1) rotate(30deg);
+            border-color: rgba(139,92,246,0.7);
+            box-shadow: 0 6px 28px rgba(0,0,0,0.5), 0 0 20px rgba(139,92,246,0.3);
+        }
+        .settings-fab svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: #9b6df8;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: transform 0.4s ease;
+        }
+        .settings-fab:hover svg {
+            stroke: #c4b5fd;
+            transform: rotate(60deg);
+        }
+        @keyframes fabPulse {
+            0%, 100% { box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 0 0 rgba(139,92,246,0.3); }
+            50%       { box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 0 6px rgba(139,92,246,0); }
+        }
+        /* ══ STATS ══ */
+        .stats-bar {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            margin: 0 1.5rem 2rem;
+            background: rgba(22,22,31,0.8);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            animation: fadeIn 1s ease-out 0.5s backwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .stat-item {
+            flex: 1;
+            text-align: center;
+            padding: 1rem 0.5rem;
+            border-left: 1px solid var(--border);
+            transition: background 0.3s;
+        }
+        .stat-item:last-child { border-left: none; }
+        .stat-item:hover { background: rgba(139,92,246,0.05); }
+        .stat-num {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-label { font-size: 0.7rem; color: var(--muted); }
+
+        /* ══ SEARCH ══ */
+        .search-wrap {
+            position: relative;
+            z-index: 10;
+            padding: 0 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .search-box:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(139,92,246,0.15), 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .search-icon-el { font-size: 1.1rem; opacity: 0.5; flex-shrink: 0; }
+        .search-input {
+            flex: 1;
+            padding: 0.9rem 0.8rem;
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text);
+            font-size: 0.95rem;
+            font-family: 'Tajawal', sans-serif;
+        }
+        .search-input::placeholder { color: var(--muted); }
+        .clear-btn {
+            background: rgba(139,92,246,0.15);
+            border: none;
+            color: var(--accent);
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .clear-btn:hover { background: rgba(139,92,246,0.3); }
+        .clear-btn.show { display: flex; }
+
+        /* ══ SECTION ══ */
+        .section-wrap {
+            position: relative;
+            z-index: 10;
+            padding: 0 1.2rem 2rem;
+        }
+        .section-head {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1.2rem;
+        }
+        .section-head h2 {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .section-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--border), transparent);
+        }
+
+        /* ══ CARDS ══ */
+        .professions-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        .profession-card {
+            background: var(--card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: cardIn 0.5s ease-out backwards;
+        }
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .profession-card:hover {
+            border-color: rgba(139,92,246,0.4);
+            box-shadow: 0 8px 30px rgba(139,92,246,0.15);
+        }
+        .profession-card.hidden { display: none; }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.2rem;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+        }
+        .card-header::after {
+            content: '›';
+            position: absolute;
+            left: 1.2rem;
+            font-size: 1.5rem;
+            color: var(--muted);
+            transition: transform 0.3s ease;
+        }
+        .card-expanded .card-header::after { transform: rotate(90deg); }
+
+        .card-icon-wrap {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .card-icon-wrap::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(139,92,246,0.3), rgba(6,182,212,0.2));
+        }
+        .card-info { flex: 1 }
+        .card-title {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.2rem;
+        }
+        .card-meta { font-size: 0.75rem; color: var(--muted); }
+        .workers-badge {
+            padding: 0.3rem 0.7rem;
+            background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,182,212,0.15));
+            border: 1px solid rgba(139,92,246,0.3);
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: #a78bfa;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        /* ══ WORKERS LIST ══ */
+        .workers-list {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .workers-list.show { max-height: 3000px; }
+
+        .workers-list-inner {
+            padding: 0 1.2rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        .workers-divider {
+            height: 1px;
+            background: var(--border);
+            margin-bottom: 0.8rem;
+        }
+
+        .worker-item {
+            background: rgba(10,10,15,0.5);
+            border-radius: 12px;
+            border: 1px solid rgba(139,92,246,0.1);
+            padding: 1rem;
+            transition: all 0.3s ease;
+        }
+        .worker-item:hover {
+            border-color: rgba(139,92,246,0.3);
+            background: rgba(139,92,246,0.05);
+        }
+        .worker-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.6rem;
+            gap: 0.5rem;
+        }
+        .worker-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .worker-location {
+            font-size: 0.7rem;
+            color: var(--accent2);
+            background: rgba(6,182,212,0.1);
+            padding: 0.2rem 0.5rem;
+            border-radius: 20px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .worker-info {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 0.8rem;
+        }
+        .worker-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.5rem;
+        }
+        .w-btn {
+            padding: 0.6rem 0.4rem;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            border: none;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            min-height: 40px;
+        }
+        .w-btn-call { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .w-btn-wa { background: linear-gradient(135deg, #25D366, #128C7E); color: white; }
+        .w-btn-det { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .w-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .w-btn:active { transform: scale(0.97); }
+
+
+        /* ══ SKELETON ══ */
+        .skeleton-card {
+            background: var(--card); border-radius: 16px;
+            border: 1px solid var(--border); padding: 1.2rem;
+            animation: cardIn 0.5s ease-out backwards;
+        }
+        .sk-line {
+            height: 13px; border-radius: 8px; margin-bottom: 10px;
+            background: linear-gradient(90deg, rgba(139,92,246,0.07) 25%, rgba(139,92,246,0.15) 50%, rgba(139,92,246,0.07) 75%);
+            background-size: 200% 100%; animation: skshimmer 1.5s infinite;
+        }
+        .sk-line.s{width:40%} .sk-line.m{width:65%} .sk-line.l{width:90%}
+        .sk-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-top:.8rem}
+        .sk-btn{height:38px;border-radius:10px;background:linear-gradient(90deg,rgba(139,92,246,0.07) 25%,rgba(139,92,246,0.15) 50%,rgba(139,92,246,0.07) 75%);background-size:200% 100%;animation:skshimmer 1.5s infinite}
+        @keyframes skshimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+        /* ══ NO RESULTS ══ */
+        .no-results {
+            text-align: center;
+            padding: 3rem 1rem;
+            grid-column: 1/-1;
+        }
+        .no-results-icon { font-size: 3rem; margin-bottom: 0.8rem; opacity: 0.4; }
+        .no-results h3 { font-size: 1.2rem; color: var(--accent); margin-bottom: 0.4rem; }
+        .no-results p { color: var(--muted); font-size: 0.85rem; }
+
+        /* ══ FOOTER ══ */
+        footer {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 2rem 1rem 1.5rem;
+            color: var(--muted);
+            font-size: 0.75rem;
+            border-top: 1px solid var(--border);
+        }
+        .footer-logo {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.4rem;
+        }
+
+        
+    /* ══ SPLASH SCREEN — REDESIGNED ══ */
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&display=swap');
+
+    #splashScreen {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        background: #04040a;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    #splashScreen.hide {
+        animation: splashOut 0.9s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+    }
+    @keyframes splashOut {
+        0%   { opacity: 1; clip-path: inset(0 0 0 0); }
+        100% { opacity: 0; clip-path: inset(50% 50% 50% 50%); pointer-events: none; }
+    }
+
+    /* — خلفية نجوم — */
+    .splash-stars {
+        position: absolute; inset: 0; pointer-events: none; z-index: 0;
+        background:
+            radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.6) 0%, transparent 100%),
+            radial-gradient(1px 1px at 30% 40%, rgba(255,255,255,0.4) 0%, transparent 100%),
+            radial-gradient(1.5px 1.5px at 55% 25%, rgba(255,255,255,0.7) 0%, transparent 100%),
+            radial-gradient(1px 1px at 70% 60%, rgba(255,255,255,0.5) 0%, transparent 100%),
+            radial-gradient(1px 1px at 85% 20%, rgba(255,255,255,0.4) 0%, transparent 100%),
+            radial-gradient(1.5px 1.5px at 20% 75%, rgba(255,255,255,0.6) 0%, transparent 100%),
+            radial-gradient(1px 1px at 45% 80%, rgba(255,255,255,0.4) 0%, transparent 100%),
+            radial-gradient(1px 1px at 90% 85%, rgba(255,255,255,0.5) 0%, transparent 100%),
+            radial-gradient(1px 1px at 5% 55%, rgba(255,255,255,0.3) 0%, transparent 100%),
+            radial-gradient(1.5px 1.5px at 65% 45%, rgba(139,92,246,0.7) 0%, transparent 100%),
+            radial-gradient(1px 1px at 38% 10%, rgba(6,182,212,0.6) 0%, transparent 100%),
+            radial-gradient(1px 1px at 78% 35%, rgba(245,158,11,0.5) 0%, transparent 100%);
+        animation: starsTwinkle 5s ease-in-out infinite alternate;
+    }
+    @keyframes starsTwinkle {
+        0%   { opacity: 0.6; }
+        100% { opacity: 1; }
+    }
+
+    /* — Orbs رئيسية — */
+    .splash-orb {
+        position: absolute; border-radius: 50%;
+        filter: blur(90px); pointer-events: none;
+        animation: splashOrbFloat 6s ease-in-out infinite;
+    }
+    .splash-orb-1 { width:400px;height:400px;background:radial-gradient(circle,#7c3aed,transparent 70%);opacity:.35;top:-15%;right:-10%;animation-delay:0s }
+    .splash-orb-2 { width:320px;height:320px;background:radial-gradient(circle,#0891b2,transparent 70%);opacity:.28;bottom:-10%;left:-12%;animation-delay:2s }
+    .splash-orb-3 { width:220px;height:220px;background:radial-gradient(circle,#d97706,transparent 70%);opacity:.18;top:55%;left:55%;animation-delay:1s }
+    @keyframes splashOrbFloat {
+        0%,100% { transform: translate(0,0) scale(1); }
+        33%      { transform: translate(20px,-30px) scale(1.06); }
+        66%      { transform: translate(-15px,18px) scale(0.96); }
+    }
+
+    /* — شبكة خلفية — */
+    .splash-grid {
+        position: absolute; inset: 0; z-index: 0;
+        background-image:
+            linear-gradient(rgba(139,92,246,0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(139,92,246,0.05) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+        animation: gridPulse 4s ease-in-out infinite;
+    }
+    @keyframes gridPulse { 0%,100%{opacity:.4} 50%{opacity:.9} }
+
+    /* — شريط الـ "Made by" يظهر أول — */
+    .splash-maker-tag {
+        position: relative; z-index: 3;
+        font-family: 'Outfit', 'Cairo', sans-serif;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: transparent;
+        background: linear-gradient(90deg, #a78bfa, #67e8f9, #fcd34d, #a78bfa);
+        background-size: 300%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        padding: 0.35rem 1.2rem;
+        border: 1px solid rgba(139,92,246,0.25);
+        border-radius: 100px;
+        backdrop-filter: blur(10px);
+        background-color: rgba(139,92,246,0.06);
+        margin-bottom: 2.5rem;
+        animation: makerIn 0.7s cubic-bezier(0.34,1.56,0.64,1) 0.1s backwards,
+                   makerShimmer 4s linear 0.8s infinite;
+    }
+    @keyframes makerIn {
+        from { opacity:0; transform: translateY(-20px) scale(0.8); }
+        to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+    @keyframes makerShimmer {
+        0%   { background-position: 0% 50%; }
+        100% { background-position: 300% 50%; }
+    }
+
+    /* — الـ Logo Ring — */
+    .splash-logo-wrap {
+        position: relative; z-index: 2;
+        display: flex; flex-direction: column;
+        align-items: center; gap: 0;
+    }
+    .splash-icon-ring {
+        width: 120px; height: 120px;
+        border-radius: 30px;
+        display: flex; align-items: center; justify-content: center;
+        position: relative; overflow: hidden;
+        margin-bottom: 1.6rem;
+        animation: iconRingIn 0.8s cubic-bezier(0.175,0.885,0.32,1.275) 0.4s backwards;
+    }
+    .splash-icon-ring::before {
+        content: '';
+        position: absolute; inset: -3px;
+        border-radius: 33px;
+        background: conic-gradient(from 0deg, #8b5cf6, #06b6d4, #f59e0b, #8b5cf6);
+        animation: ringRotate 3s linear infinite;
+        z-index: -1;
+    }
+    .splash-icon-ring::after {
+        content: '';
+        position: absolute; inset: 3px;
+        border-radius: 27px;
+        background: #0e0e1a;
+        z-index: 0;
+    }
+    .splash-icon-ring img {
+        width: 82%; height: 82%;
+        object-fit: contain; border-radius: 22px;
+        position: relative; z-index: 1;
+    }
+    .splash-icon-ring .splash-icon-fallback {
+        font-size: 3.5rem; position: relative; z-index: 1;
+        filter: drop-shadow(0 0 15px rgba(139,92,246,0.9));
+    }
+    @keyframes iconRingIn {
+        from { opacity:0; transform: scale(0.3) rotate(-20deg); }
+        to   { opacity:1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes ringRotate { to { transform: rotate(360deg); } }
+
+    /* — العنوان الرئيسي — */
+    .splash-title {
+        font-family: 'Cairo', sans-serif;
+        font-size: 3.2rem; font-weight: 900;
+        background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 40%, #67e8f9 80%, #fde68a 100%);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        background-clip: text; background-size: 300%;
+        letter-spacing: -2px; line-height: 1.1;
+        padding-bottom: .15em; margin-bottom: .25rem;
+        animation: splashTitleIn 0.6s ease-out 0.7s backwards,
+                   splashTitleShimmer 5s ease-in-out 1.4s infinite;
+    }
+    @keyframes splashTitleIn {
+        from { opacity:0; transform: translateY(25px) scale(0.95); }
+        to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+    @keyframes splashTitleShimmer {
+        0%,100% { background-position: 0% 50%; }
+        50%      { background-position: 300% 50%; }
+    }
+
+    .splash-title-en {
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.7rem; font-weight: 400;
+        letter-spacing: .55em; text-transform: uppercase;
+        color: rgba(148,163,184,0.5);
+        -webkit-text-fill-color: rgba(148,163,184,0.5);
+        animation: splashTitleIn 0.6s ease-out 0.85s backwards;
+        margin-bottom: .5rem; margin-top: -.05rem;
+    }
+    .splash-sub {
+        font-family: 'Tajawal', sans-serif;
+        font-size: .88rem; color: rgba(148,163,184,0.7);
+        animation: splashTitleIn 0.6s ease-out 1s backwards;
+        margin-bottom: 2.8rem;
+    }
+
+    /* — شريط التحميل — */
+    .splash-loader-wrap {
+        position: relative; z-index: 2;
+        width: 220px;
+        animation: splashTitleIn 0.5s ease-out 1.1s backwards;
+    }
+    .splash-loader-track {
+        width: 100%; height: 2px;
+        background: rgba(255,255,255,0.06);
+        border-radius: 10px; overflow: hidden; margin-bottom: .8rem;
+    }
+    .splash-loader-fill {
+        height: 100%; border-radius: 10px;
+        background: linear-gradient(90deg, #8b5cf6, #06b6d4, #f59e0b, #8b5cf6);
+        background-size: 300%; width: 0%;
+        transition: width 0.1s linear;
+        animation: splashLoaderShimmer 2s linear infinite;
+        box-shadow: 0 0 8px rgba(139,92,246,0.8);
+    }
+    @keyframes splashLoaderShimmer {
+        0%   { background-position: 0% 50%; }
+        100% { background-position: 300% 50%; }
+    }
+    .splash-loader-txt {
+        text-align: center; font-size: .7rem;
+        color: rgba(148,163,184,0.5);
+        font-family: 'Outfit', 'Tajawal', sans-serif;
+        letter-spacing: .08em;
+    }
+
+    /* — نقاط تحميل — */
+    .splash-dots {
+        display: flex; gap: .5rem;
+        margin-top: 1.2rem;
+        position: relative; z-index: 2;
+        animation: splashTitleIn 0.5s ease-out 1.2s backwards;
+    }
+    .splash-dot {
+        width: 5px; height: 5px; border-radius: 50%;
+        background: #8b5cf6;
+        animation: splashDotBounce 1.4s ease-in-out infinite;
+    }
+    .splash-dot:nth-child(1) { animation-delay: 0s; background: #a78bfa; }
+    .splash-dot:nth-child(2) { animation-delay: 0.22s; background: #67e8f9; }
+    .splash-dot:nth-child(3) { animation-delay: 0.44s; background: #fcd34d; }
+    @keyframes splashDotBounce {
+        0%,70%,100% { transform: scale(1) translateY(0); opacity: .4; }
+        35%          { transform: scale(1.8) translateY(-5px); opacity: 1; }
+    }
+
+        /* ══ TABLET ══ */
+        @media (min-width: 600px) {
+            .professions-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            nav { padding: 1rem 2rem; }
+            .logo { font-size: 1.6rem; }
+            .hero { padding: 4rem 2rem 2.5rem; }
+            .stats-bar { margin: 0 2rem 2rem; }
+            .search-wrap { padding: 0 2rem; }
+            .section-wrap { padding: 0 2rem 2rem; }
+        }
+
+        /* ══ DESKTOP ══ */
+        @media (min-width: 900px) {
+            .professions-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .hero h1 { font-size: 3.5rem; }
+            .worker-btns { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        /* ══ PULSE ANIMATION for cards ══ */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* ══ RATING STARS في worker-item ══ */
+        .worker-rating-row {
+            display: flex; align-items: center; gap: 0.4rem;
+            margin-bottom: 0.5rem;
+        }
+        .w-stars { font-size: 0.8rem; color: #f59e0b; letter-spacing: -1px; }
+        .w-rating-num { font-size: 0.8rem; font-weight: 700; color: #f59e0b; }
+        .w-rating-count { font-size: 0.68rem; color: var(--muted); }
+        .w-no-rating { font-size: 0.68rem; color: var(--muted); }
+
+        /* ══ VERIFIED BADGE ══ */
+        .verified-worker-badge {
+            display:inline-flex;align-items:center;gap:.25rem;
+            padding:.15rem .5rem;background:linear-gradient(135deg,rgba(6,182,212,0.2),rgba(16,185,129,0.15));
+            border:1px solid rgba(6,182,212,0.4);border-radius:20px;
+            font-size:.65rem;color:#67e8f9;font-weight:700;margin-bottom:.3rem;
+        }
+        /* ══ AREA FILTER ══ */
+        /* ══ AREA FILTER ══ */
+        .area-filter-wrap {
+            position: relative; z-index: 10;
+            padding: 0.5rem 1.2rem;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            overflow-x: auto;
+            overflow-y: visible;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
+            /* منع التعليق على iOS وأندرويد */
+            will-change: scroll-position;
+            -webkit-transform: translateZ(0);
+            transform: translateZ(0);
+        }
+        .area-filter-wrap::-webkit-scrollbar { display: none; }
+
+        .area-lbl {
+            font-size: .72rem; color: var(--muted);
+            white-space: nowrap; flex-shrink: 0;
+        }
+
+        .area-btn {
+            flex-shrink: 0;
+            white-space: nowrap;
+            padding: 0.42rem 1rem;
+            border-radius: 30px;
+            font-size: 0.78rem;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.03);
+            color: var(--muted);
+            transition: all 0.22s ease;
+            /* تحسين الأداء */
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .area-btn::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(circle at center, rgba(34,211,238,0.15), transparent 70%);
+            opacity: 0; transition: opacity 0.2s;
+        }
+        .area-btn:active::before { opacity: 1; }
+        .area-btn:hover {
+            border-color: rgba(34,211,238,0.3);
+            color: var(--accent2);
+            background: rgba(34,211,238,0.06);
+        }
+        .area-btn.active {
+            background: rgba(34,211,238,0.12);
+            border-color: rgba(34,211,238,0.5);
+            color: #67e8f9;
+            box-shadow: 0 0 12px rgba(34,211,238,0.15);
+            font-weight: 800;
+        }
+
+        /* ══ TOP BADGE ══ */
+        .top-worker-badge {
+            display: inline-flex; align-items: center; gap: 0.25rem;
+            padding: 0.15rem 0.5rem;
+            background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(217,119,6,0.15));
+            border: 1px solid rgba(245,158,11,0.4);
+            border-radius: 20px; font-size: 0.65rem; color: #f59e0b;
+            font-weight: 700; margin-bottom: 0.4rem;
+        }
+
+        /* ══ SORT BAR ══ */
+        .sort-wrap {
+            position: relative; z-index: 10;
+            padding: 0 1.2rem; margin-bottom: 1rem;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .sort-lbl { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+        .sort-btn {
+            padding: 0.35rem 0.8rem; border-radius: 20px;
+            font-size: 0.75rem; font-family: 'Tajawal', sans-serif;
+            font-weight: 600; cursor: pointer; border: 1px solid var(--border);
+            background: transparent; color: var(--muted); transition: all 0.2s;
+        }
+        .sort-btn.active { background: rgba(139,92,246,0.15); border-color: var(--accent); color: var(--accent); }
+
+        /* ══ FILTER BAR ══ */
+        .filter-wrap {
+            position: relative; z-index: 10;
+            padding: 0 1.2rem; margin-bottom: 1rem;
+            display: flex; align-items: center; gap: 0.5rem;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: x mandatory;
+            touch-action: pan-x;
+        }
+        .filter-wrap::-webkit-scrollbar { display: none; }
+        .filter-btn { scroll-snap-align: start; }
+        .filter-lbl { font-size: 0.75rem; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+        .filter-btn {
+            padding: 0.4rem 0.9rem; border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+            font-size: 0.78rem; font-family: 'Tajawal', sans-serif;
+            font-weight: 600; cursor: pointer; border: 1px solid var(--border);
+            background: var(--card); color: var(--muted); transition: all 0.25s;
+            display: flex; align-items: center; gap: 0.3rem;
+        }
+        .filter-btn:hover { border-color: rgba(139,92,246,0.4); color: var(--text); }
+        .filter-btn.active {
+            background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,182,212,0.15));
+            border-color: var(--accent); color: #a78bfa;
+            box-shadow: 0 0 12px rgba(139,92,246,0.2);
+        }
+        .filter-count {
+            background: rgba(139,92,246,0.2); color: #a78bfa;
+            border-radius: 10px; padding: 0 5px; font-size: 0.65rem; font-weight: 700;
+        }
+            * { scrollbar-width: none; -ms-overflow-style: none; }
+        *::-webkit-scrollbar { display: none; }
+        
+        /* ══ FIXED HEADER FIX ══ */
+        header { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; z-index: 9999 !important; width: 100% !important; }
+        body { padding-top: 64px !important; }
+        nav { background: rgba(10,10,15,0.97) !important; backdrop-filter: blur(20px) !important; }
+        
+        /* ══ LOADING STATUS ══ */
+        .workers-loading-status {
+            display: flex; align-items: center; gap: .5rem;
+            padding: .4rem .9rem; margin: 0 1rem .6rem;
+            background: transparent;
+            font-size: .72rem; color: var(--muted);
+            transition: color .5s ease, opacity .5s ease;
+            opacity: .7;
+        }
+        .workers-loading-status.done { color: var(--muted); opacity: .6; }
+        .wls-bar {
+            width: 28px; height: 2px; border-radius: 2px;
+            background: rgba(139,92,246,0.2); overflow: hidden; flex-shrink: 0;
+        }
+        .workers-loading-status.loading .wls-bar::after {
+            content: ''; display: block; width: 60%; height: 100%;
+            background: var(--accent); border-radius: 2px;
+            animation: wlsScan 1.2s ease-in-out infinite;
+        }
+        .workers-loading-status.done .wls-bar { background: rgba(16,185,129,0.2); }
+        .workers-loading-status.done .wls-bar::after {
+            content: ''; display: block; width: 100%; height: 100%;
+            background: #10b981; border-radius: 2px; animation: none;
+        }
+        @keyframes wlsScan {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(250%); }
+        }
+        /* ══ زرار التحديث ══ */
+        #wlsRefreshBtn {
+            margin-right: auto;
+            background: none; border: none; cursor: pointer;
+            color: #6b7280; font-size: .72rem; font-family: 'Tajawal', sans-serif;
+            display: flex; align-items: center; gap: .25rem;
+            padding: .15rem .5rem; border-radius: 6px;
+            opacity: 0; pointer-events: none;
+            transition: opacity .4s ease, color .2s, background .2s;
+        }
+        .workers-loading-status.done #wlsRefreshBtn {
+            opacity: 1; pointer-events: auto;
+        }
+        #wlsRefreshBtn:hover { color: var(--accent); background: rgba(139,92,246,0.08); }
+        #wlsRefreshBtn:active { transform: scale(.93); }
+        #wlsRefreshBtn .ri { display: inline-block; }
+        #wlsRefreshBtn.spinning .ri { animation: btnSpin .7s linear infinite; }
+        @keyframes btnSpin { to { transform: rotate(360deg); } }
+        
+        /* ══ OFFLINE BANNER ══ */
+        .offline-bar {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 9999;
+            background: linear-gradient(135deg, rgba(239,68,68,0.95), rgba(185,28,28,0.95));
+            color: white;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.45rem 1rem;
+            transform: translateY(-100%);
+            transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .offline-bar.show { transform: translateY(0); }
+        .offline-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: rgba(255,255,255,0.7);
+            animation: offBlink 1.2s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+        @keyframes offBlink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+        </style>
+
+    <!-- ══ DEVICE GATE STYLES ══ -->
+    <style>
+        /* ── قفل الـ scroll تماماً لما الـ gate يكون ظاهر ── */
+        body.gate-locked {
+            overflow: hidden !important;
+            position: fixed !important;
+            width: 100% !important;
+            height: 100% !important;
+            touch-action: none !important;
+        }
+
+        /* ── مشترك ── */
+        .device-gate {
+            position: fixed; inset: 0; z-index: 999999;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            background: #05050d;
+            overflow: hidden !important;
+            touch-action: none !important;
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            text-align: center;
+            padding: 0;
+        }
+        .device-gate.hidden { display: none !important; }
+
+        /* ── الـ inner scroll محدود بارتفاع الشاشة بالظبط ── */
+        .dg-scroll-inner {
+            width: 100%;
+            max-height: 100dvh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 2rem 1.5rem;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            /* يمنع التمرير الكلي للصفحة */
+            overscroll-behavior: contain;
+        }
+        .dg-scroll-inner::-webkit-scrollbar { display: none; }
+
+        /* ── خلفية particles متحركة ── */
+        .dg-particles {
+            position: absolute; inset: 0; pointer-events: none; z-index: 0;
+            overflow: hidden;
+        }
+        .dg-particle {
+            position: absolute; border-radius: 50%;
+            animation: dgParticleFloat linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes dgParticleFloat {
+            0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 1; }
+            100% { transform: translateY(-20vh) scale(1.5); opacity: 0; }
+        }
+
+        /* ── Orbs خلفية ── */
+        .dg-bg-orb {
+            position: absolute; border-radius: 50%;
+            filter: blur(90px); pointer-events: none;
+            animation: dgOrbPulse 8s ease-in-out infinite alternate;
+        }
+        .dg-orb1 {
+            width:500px; height:500px;
+            background: radial-gradient(circle, #5b21b6 0%, #7c3aed 40%, transparent 70%);
+            opacity:.22; top:-20%; right:-15%;
+            animation-delay: 0s;
+        }
+        .dg-orb2 {
+            width:400px; height:400px;
+            background: radial-gradient(circle, #164e63 0%, #0891b2 40%, transparent 70%);
+            opacity:.18; bottom:-15%; left:-15%;
+            animation-delay: 3s;
+        }
+        .dg-orb3 {
+            width:250px; height:250px;
+            background: radial-gradient(circle, #78350f 0%, #d97706 40%, transparent 70%);
+            opacity:.12; top:40%; left:60%;
+            animation-delay: 5s;
+        }
+        @keyframes dgOrbPulse {
+            0%   { transform: scale(1) translate(0,0); }
+            100% { transform: scale(1.15) translate(20px,-25px); }
+        }
+
+        /* ── شبكة ── */
+        .dg-grid {
+            position: absolute; inset: 0; z-index: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(139,92,246,0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139,92,246,0.045) 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black 20%, transparent 100%);
+            animation: dgGridPulse 5s ease-in-out infinite;
+        }
+        @keyframes dgGridPulse { 0%,100%{opacity:.35} 50%{opacity:.85} }
+
+        /* ── خط scan أفقي متحرك ── */
+        .dg-scan-line {
+            position: absolute; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent 0%, rgba(139,92,246,0.6) 30%, rgba(34,211,238,0.8) 50%, rgba(139,92,246,0.6) 70%, transparent 100%);
+            z-index: 1; pointer-events: none;
+            animation: dgScanMove 5s linear infinite;
+            opacity: 0.5;
+        }
+        @keyframes dgScanMove {
+            0%   { top: -2px; }
+            100% { top: 100%; }
+        }
+
+        .dg-content { position: relative; z-index: 2; max-width: 400px; width: 100%; }
+
+        /* ── شارة Made by Omar Belal ── */
+        .dg-maker {
+            display: inline-flex; align-items: center; gap: .4rem;
+            font-size: 0.58rem; font-weight: 700;
+            letter-spacing: 0.22em; text-transform: uppercase;
+            background: linear-gradient(90deg, #a78bfa 0%, #67e8f9 33%, #fcd34d 66%, #a78bfa 100%);
+            background-size: 300%;
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            border: 1px solid rgba(139,92,246,0.3);
+            border-radius: 100px; padding: .32rem 1rem;
+            backdrop-filter: blur(10px);
+            background-color: rgba(139,92,246,0.07);
+            margin-bottom: 1.6rem;
+            animation: dgMakerShimmer 4s linear infinite;
+            position: relative; overflow: hidden;
+        }
+        .dg-maker::after {
+            content: '';
+            position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            animation: dgMakerGloss 3.5s ease-in-out infinite;
+        }
+        @keyframes dgMakerShimmer { 0%{background-position:0%} 100%{background-position:300%} }
+        @keyframes dgMakerGloss { 0%,100%{left:-100%} 50%{left:120%} }
+
+        /* ════════════════════════════
+           شاشة الكمبيوتر
+        ════════════════════════════ */
+        .dg-desktop-visual {
+            position: relative; width: 160px; height: 140px;
+            margin: 0 auto 1.6rem;
+        }
+
+        /* الشاشة المرسومة بـ CSS */
+        .dg-monitor-svg {
+            width: 140px; height: 110px;
+            position: relative; margin: 0 auto;
+        }
+        .dg-monitor-body {
+            width: 140px; height: 90px;
+            background: linear-gradient(145deg, #1e1e2e, #2d2d44);
+            border: 2px solid rgba(139,92,246,0.4);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+            box-shadow: 0 0 30px rgba(139,92,246,0.2), inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        .dg-monitor-screen {
+            width: 120px; height: 70px;
+            background: linear-gradient(135deg, #0a0a1a, #111130);
+            border-radius: 4px; overflow: hidden;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 4px;
+            position: relative;
+        }
+        .dg-monitor-screen::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(45deg, transparent 48%, rgba(139,92,246,0.06) 50%, transparent 52%);
+            background-size: 8px 8px;
+        }
+        .dg-screen-line {
+            height: 2px; border-radius: 2px; width: 70%;
+            background: linear-gradient(90deg, rgba(139,92,246,0.4), rgba(34,211,238,0.4));
+            animation: screenLineBlink 2s ease-in-out infinite;
+        }
+        .dg-screen-line:nth-child(2){ width: 50%; animation-delay:.3s }
+        .dg-screen-line:nth-child(3){ width: 60%; animation-delay:.6s }
+        @keyframes screenLineBlink { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+        .dg-monitor-stand {
+            width: 30px; height: 16px;
+            background: linear-gradient(145deg, #1e1e2e, #2d2d44);
+            border: 2px solid rgba(139,92,246,0.3);
+            border-top: none; margin: 0 auto;
+            border-radius: 0 0 6px 6px;
+        }
+        .dg-monitor-base {
+            width: 60px; height: 6px;
+            background: linear-gradient(90deg, rgba(139,92,246,0.3), rgba(34,211,238,0.3));
+            border-radius: 4px; margin: 0 auto;
+        }
+
+        /* علامة الـ X الكبيرة */
+        .dg-no-access {
+            position: absolute; top: 0; right: 0;
+            width: 44px; height: 44px; border-radius: 50%;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; font-weight: 900; color: white;
+            border: 3px solid #05050d;
+            box-shadow: 0 0 20px rgba(239,68,68,0.6), 0 0 40px rgba(239,68,68,0.2);
+            animation: noAccessPop 2s ease-in-out infinite;
+        }
+        @keyframes noAccessPop {
+            0%,100%{ transform: scale(1) rotate(0deg); }
+            25%    { transform: scale(1.15) rotate(-5deg); }
+            75%    { transform: scale(1.1) rotate(5deg); }
+        }
+
+        #desktopGate .dg-title {
+            font-size: clamp(1.3rem, 4vw, 1.8rem);
+            font-weight: 900; margin-bottom: .5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 45%, #67e8f9 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            line-height: 1.2;
+        }
+        #desktopGate .dg-sub {
+            color: #7a8ba0; font-size: .85rem; line-height: 1.75; margin-bottom: 1.5rem;
+        }
+
+        /* بادج "قريباً" */
+        .dg-soon-badge {
+            display: inline-flex; align-items: center; gap: .5rem;
+            padding: .5rem 1.3rem; border-radius: 100px; margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(234,88,12,0.08));
+            border: 1px solid rgba(245,158,11,0.3);
+            color: #fbbf24; font-size: .8rem; font-weight: 700;
+            box-shadow: 0 0 20px rgba(245,158,11,0.1);
+        }
+        .dg-soon-dot {
+            width: 7px; height: 7px; border-radius: 50%; background: #fbbf24;
+            animation: soonBlink 1.2s ease-in-out infinite;
+            box-shadow: 0 0 6px rgba(251,191,36,0.8);
+        }
+        @keyframes soonBlink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.2;transform:scale(.7)} }
+
+        /* فيتشرز */
+        .dg-features {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: .6rem; margin-bottom: 1.3rem;
+        }
+        .dg-feat-card {
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(139,92,246,0.15);
+            border-radius: 14px; padding: .9rem .8rem;
+            text-align: center;
+            transition: border-color .3s, transform .3s;
+            animation: featCardIn .5s ease-out backwards;
+        }
+        .dg-feat-card:hover { border-color: rgba(139,92,246,0.4); transform: translateY(-2px); }
+        .dg-feat-card:nth-child(1){ animation-delay:.1s }
+        .dg-feat-card:nth-child(2){ animation-delay:.18s }
+        .dg-feat-card:nth-child(3){ animation-delay:.26s }
+        .dg-feat-card:nth-child(4){ animation-delay:.34s }
+        @keyframes featCardIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+        .dg-feat-emoji { font-size: 1.5rem; margin-bottom: .35rem; display: block; }
+        .dg-feat-label { font-size: .7rem; color: #8896b0; line-height: 1.4; }
+
+        /* ════════════════════════════
+           شاشة المتصفح (مش PWA)
+        ════════════════════════════ */
+        .dg-phone-visual {
+            position: relative; width: 80px; margin: 0 auto 1.6rem;
+        }
+
+        /* جوال مرسوم بـ CSS */
+        .dg-phone-body {
+            width: 60px; height: 100px;
+            background: linear-gradient(145deg, #1a1a2e, #2a2a45);
+            border: 2px solid rgba(34,211,238,0.4);
+            border-radius: 14px; margin: 0 auto;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+            box-shadow: 0 0 25px rgba(34,211,238,0.2), inset 0 0 15px rgba(0,0,0,0.4);
+        }
+        .dg-phone-notch {
+            position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+            width: 20px; height: 4px; background: rgba(34,211,238,0.3);
+            border-radius: 4px;
+        }
+        .dg-phone-screen {
+            width: 44px; height: 68px;
+            background: linear-gradient(160deg, #0a1628, #0f1f38);
+            border-radius: 6px; overflow: hidden;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: flex-end;
+            padding-bottom: 8px; margin-top: 6px;
+        }
+        .dg-phone-app-icon {
+            width: 24px; height: 24px; border-radius: 6px;
+            background: linear-gradient(135deg, #7c3aed, #06b6d4);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .8rem;
+            box-shadow: 0 0 10px rgba(139,92,246,0.5);
+            animation: appIconPop 2.5s ease-in-out infinite;
+        }
+        @keyframes appIconPop {
+            0%,100%{ transform: scale(1); box-shadow: 0 0 10px rgba(139,92,246,.5); }
+            50%     { transform: scale(1.1); box-shadow: 0 0 20px rgba(139,92,246,.8); }
+        }
+        .dg-phone-home {
+            position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
+            width: 18px; height: 3px; background: rgba(34,211,238,0.3);
+            border-radius: 3px;
+        }
+
+        /* حلقات الإشعاع */
+        .dg-pulse-ring {
+            position: absolute; border-radius: 50%;
+            border: 1.5px solid rgba(34,211,238,0.3);
+            animation: dgRingExpand 2.5s ease-out infinite;
+        }
+        .dg-pulse-ring:nth-child(1){ inset: -16px; animation-delay: 0s; }
+        .dg-pulse-ring:nth-child(2){ inset: -30px; animation-delay: .6s; }
+        .dg-pulse-ring:nth-child(3){ inset: -46px; animation-delay: 1.2s; }
+        @keyframes dgRingExpand {
+            0%  { transform: scale(.7); opacity: 1; }
+            100%{ transform: scale(1); opacity: 0; }
+        }
+
+        /* سهم متحرك */
+        .dg-arrow-down {
+            font-size: 1.4rem; color: #22d3ee;
+            animation: arrowBounce 1.5s ease-in-out infinite;
+            display: block; margin: -.5rem auto .5rem;
+        }
+        @keyframes arrowBounce {
+            0%,100%{ transform: translateY(0); opacity: .6; }
+            50%     { transform: translateY(6px); opacity: 1; }
+        }
+
+        #mobileGate .dg-title {
+            font-size: clamp(1.25rem, 4.5vw, 1.65rem);
+            font-weight: 900; margin-bottom: .4rem;
+            background: linear-gradient(135deg, #ffffff 0%, #67e8f9 50%, #a78bfa 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            line-height: 1.25;
+        }
+        #mobileGate .dg-sub {
+            color: #7a8ba0; font-size: .83rem; line-height: 1.75; margin-bottom: 1.4rem;
+        }
+
+        /* خطوات */
+        .dg-steps { display: flex; flex-direction: column; gap: .55rem; margin-bottom: 1.2rem; }
+        .dg-step {
+            display: flex; align-items: center; gap: .85rem;
+            background: rgba(34,211,238,0.03);
+            border: 1px solid rgba(34,211,238,0.12);
+            border-radius: 14px; padding: .8rem 1rem;
+            text-align: right;
+            animation: stepIn .5s cubic-bezier(0.34,1.56,0.64,1) backwards;
+        }
+        .dg-step:nth-child(1){ animation-delay:.15s }
+        .dg-step:nth-child(2){ animation-delay:.28s }
+        .dg-step:nth-child(3){ animation-delay:.41s }
+        @keyframes stepIn {
+            from { opacity:0; transform: translateX(25px) scale(.95); }
+            to   { opacity:1; transform: translateX(0) scale(1); }
+        }
+        .dg-step-num {
+            width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+            background: linear-gradient(135deg, #22d3ee, #0891b2);
+            color: #030d14; font-size: .75rem; font-weight: 900;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 14px rgba(34,211,238,0.45);
+        }
+        .dg-step-icon { font-size: 1.35rem; flex-shrink: 0; }
+        .dg-step-text { font-size: .78rem; color: #b0bec8; line-height: 1.5; flex: 1; }
+        .dg-step-text strong { color: #e8edf2; }
+
+        /* زرار التثبيت */
+        .dg-cta-btn {
+            display: inline-flex; align-items: center; gap: .5rem;
+            padding: .75rem 2rem; border-radius: 100px;
+            background: linear-gradient(135deg, #22d3ee, #0891b2);
+            color: #030d14; font-size: .9rem; font-weight: 900;
+            margin-bottom: .8rem; cursor: default;
+            box-shadow: 0 0 30px rgba(34,211,238,0.35), 0 4px 15px rgba(0,0,0,0.3);
+            position: relative; overflow: hidden;
+            animation: ctaPop 3s ease-in-out infinite;
+        }
+        .dg-cta-btn::before {
+            content: '';
+            position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            animation: ctaGloss 3s ease-in-out infinite;
+        }
+        @keyframes ctaPop {
+            0%,100%{ transform: scale(1); box-shadow: 0 0 30px rgba(34,211,238,.35); }
+            50%     { transform: scale(1.03); box-shadow: 0 0 45px rgba(34,211,238,.6); }
+        }
+        @keyframes ctaGloss { 0%,100%{left:-100%} 50%{left:130%} }
+
+        /* iOS note */
+        .dg-ios-note {
+            display: inline-flex; align-items: center; gap: .4rem;
+            font-size: .68rem; color: #5a6a7a;
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 10px; padding: .45rem .9rem;
+            margin-bottom: .6rem;
+        }
+        .dg-ios-note.hidden { display: none; }
+
+        /* فوتر مشترك */
+        .dg-footer {
+            font-size: .6rem; color: #3d4f61;
+            letter-spacing: .06em; margin-top: .4rem;
+        }
+        .dg-footer em { color: #546070; font-style: normal; }
+    </style>
+
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script src="mahara-settings.js"></script>
+</head>
+<body>
+
+    <!-- Offline Bar -->
+    <div class="offline-bar" id="offlineBar">
+        <span class="offline-dot"></span>
+        <span id="offlineBarText">أنت غير متصل بالإنترنت</span>
+    </div>
+
+
+    <!-- ══ DESKTOP GATE ══ -->
+    <div class="device-gate hidden" id="desktopGate">
+        <div class="dg-bg-orb dg-orb1"></div>
+        <div class="dg-bg-orb dg-orb2"></div>
+        <div class="dg-bg-orb dg-orb3"></div>
+        <div class="dg-grid"></div>
+        <div class="dg-scan-line"></div>
+        <div class="dg-particles" id="dgParticles1"></div>
+
+        <div class="dg-scroll-inner">
+        <div class="dg-content">
+            <div class="dg-maker">✦ Made by Omar Belal ✦</div>
+
+            <!-- شاشة كمبيوتر مرسومة بـ CSS -->
+            <div class="dg-desktop-visual">
+                <div class="dg-monitor-svg">
+                    <div class="dg-monitor-body">
+                        <div class="dg-monitor-screen">
+                            <div class="dg-screen-line"></div>
+                            <div class="dg-screen-line"></div>
+                            <div class="dg-screen-line"></div>
+                        </div>
+                    </div>
+                    <div class="dg-monitor-stand"></div>
+                    <div class="dg-monitor-base"></div>
+                </div>
+                <div class="dg-no-access">✕</div>
+            </div>
+
+            <div class="dg-title">مهارة — للهواتف فقط</div>
+            <p class="dg-sub">
+                هذا التطبيق مُصمَّم بالكامل للهواتف الذكية<br>
+                للاستمتاع بكل الميزات، افتحه من موبايلك
+            </p>
+
+            <div class="dg-soon-badge">
+                <div class="dg-soon-dot"></div>
+                🖥️ نسخة الكمبيوتر — قريباً جداً!
+            </div>
+
+            <div class="dg-features">
+                <div class="dg-feat-card">
+                    <span class="dg-feat-emoji">📍</span>
+                    <div class="dg-feat-label">تحديد الموقع تلقائياً</div>
+                </div>
+                <div class="dg-feat-card">
+                    <span class="dg-feat-emoji">📞</span>
+                    <div class="dg-feat-label">اتصال مباشر بضغطة</div>
+                </div>
+                <div class="dg-feat-card">
+                    <span class="dg-feat-emoji">⚡</span>
+                    <div class="dg-feat-label">سرعة فائقة وسلاسة</div>
+                </div>
+                <div class="dg-feat-card">
+                    <span class="dg-feat-emoji">🔔</span>
+                    <div class="dg-feat-label">إشعارات فورية</div>
+                </div>
+            </div>
+
+            <div class="dg-footer">
+                © 2026 مهارة &nbsp;•&nbsp; <em>جميع الحقوق محفوظة لـ عمر بلال</em>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <!-- ══ MOBILE BROWSER GATE ══ -->
+    <div class="device-gate hidden" id="mobileGate">
+        <div class="dg-bg-orb dg-orb1" style="background:radial-gradient(circle,#164e63,#0891b2,transparent 70%);opacity:.2"></div>
+        <div class="dg-bg-orb dg-orb2" style="background:radial-gradient(circle,#312e81,#7c3aed,transparent 70%);opacity:.18"></div>
+        <div class="dg-grid"></div>
+        <div class="dg-scan-line" style="background:linear-gradient(90deg,transparent,rgba(34,211,238,0.6) 30%,rgba(139,92,246,0.8) 50%,rgba(34,211,238,0.6) 70%,transparent)"></div>
+        <div class="dg-particles" id="dgParticles2"></div>
+
+        <div class="dg-scroll-inner">
+        <div class="dg-content">
+            <div class="dg-maker">✦ Made by Omar Belal ✦</div>
+
+            <!-- جوال مرسوم بـ CSS -->
+            <div class="dg-phone-visual">
+                <div class="dg-pulse-ring"></div>
+                <div class="dg-pulse-ring"></div>
+                <div class="dg-pulse-ring"></div>
+                <div class="dg-phone-body">
+                    <div class="dg-phone-notch"></div>
+                    <div class="dg-phone-screen">
+                        <div class="dg-phone-app-icon">⚡</div>
+                    </div>
+                    <div class="dg-phone-home"></div>
+                </div>
+            </div>
+
+            <span class="dg-arrow-down">↓</span>
+
+            <div class="dg-title">ثبّت التطبيق<br>على شاشتك الرئيسية</div>
+            <p class="dg-sub">
+                النسخة الكاملة <strong style="color:#22d3ee">جاهزة وتنتظرك!</strong><br>
+                ثبّتها مجاناً للحصول على أفضل تجربة
+            </p>
+
+            <div class="dg-cta-btn">📲 مجاني 100% — ثبّت الآن</div>
+
+            <div class="dg-steps">
+                <div class="dg-step">
+                    <div class="dg-step-num">1</div>
+                    <div class="dg-step-icon" id="dgStep1Icon">⬆️</div>
+                    <div class="dg-step-text" id="dgStep1Text">
+                        اضغط على زر <strong>المشاركة</strong> في المتصفح
+                    </div>
+                </div>
+                <div class="dg-step">
+                    <div class="dg-step-num">2</div>
+                    <div class="dg-step-icon">➕</div>
+                    <div class="dg-step-text">
+                        اختر <strong>"إضافة إلى الشاشة الرئيسية"</strong>
+                    </div>
+                </div>
+                <div class="dg-step">
+                    <div class="dg-step-num">3</div>
+                    <div class="dg-step-icon">🎉</div>
+                    <div class="dg-step-text">
+                        اضغط <strong>إضافة</strong> — والتطبيق جاهز فوراً!
+                    </div>
+                </div>
+            </div>
+
+            <div class="dg-ios-note hidden" id="dgIosNote">
+                ⚠️ يجب استخدام <strong>Safari</strong> على iPhone
+            </div>
+
+            <div class="dg-footer">
+                © 2026 مهارة &nbsp;•&nbsp; <em>جميع الحقوق محفوظة لـ عمر بلال</em>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <!-- ══ DEVICE GATE SCRIPT ══ -->
+    <script>
+    (function() {
+        var ua = navigator.userAgent || '';
+        var isIOS     = /iphone|ipad|ipod/i.test(ua);
+        var isAndroid = /android/i.test(ua);
+        var isMobile  = isIOS || isAndroid || /mobile/i.test(ua);
+        var isPWA     = window.navigator.standalone === true
+                     || window.matchMedia('(display-mode: standalone)').matches
+                     || window.matchMedia('(display-mode: fullscreen)').matches;
+
+        function lockScroll() {
+            // قفل الـ scroll نهائياً على الـ body
+            document.body.classList.add('gate-locked');
+            // منع التمرير باللمس
+            document.addEventListener('touchmove', function(e) {
+                // اسمح بالتمرير داخل الـ .dg-scroll-inner بس
+                if (!e.target.closest('.dg-scroll-inner')) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            // منع السكرول بالكيبورد (كمبيوتر)
+            document.addEventListener('keydown', function(e) {
+                var keys = [' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'];
+                if (keys.indexOf(e.key) !== -1) e.preventDefault();
+            });
+            // منع الـ wheel
+            document.addEventListener('wheel', function(e) {
+                if (!e.target.closest('.dg-scroll-inner')) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        }
+
+        function spawnParticles(containerId, color1, color2) {
+            var container = document.getElementById(containerId);
+            if (!container) return;
+            var colors = [color1, color2, '#ffffff'];
+            for (var i = 0; i < 18; i++) {
+                var p = document.createElement('div');
+                p.className = 'dg-particle';
+                var size = Math.random() * 4 + 2;
+                var left = Math.random() * 100;
+                var dur  = Math.random() * 12 + 8;
+                var delay= Math.random() * 10;
+                var color= colors[Math.floor(Math.random() * colors.length)];
+                p.style.cssText =
+                    'width:' + size + 'px;height:' + size + 'px;' +
+                    'left:' + left + '%;bottom:0;' +
+                    'background:' + color + ';' +
+                    'box-shadow:0 0 ' + (size*3) + 'px ' + color + ';' +
+                    'animation-duration:' + dur + 's;' +
+                    'animation-delay:' + delay + 's;';
+                container.appendChild(p);
+            }
+        }
+
+        // ── تم تعطيل بوابة إجبار التثبيت (Device Gate) ──
+        // دلوقتي الصفحة بتفتح عادي في كل الحالات: كمبيوتر، موبايل (متصفح أو من جوجل)، أو PWA.
+        // الكود القديم متسيب تحت كـ تعليق (comment) لو حبيت ترجعه تاني وقت ما تحب.
+        /*
+        if (!isMobile) {
+            document.getElementById('desktopGate').classList.remove('hidden');
+            lockScroll();
+            spawnParticles('dgParticles1', 'rgba(139,92,246,0.8)', 'rgba(34,211,238,0.6)');
+        } else if (!isPWA) {
+            var gate = document.getElementById('mobileGate');
+            gate.classList.remove('hidden');
+            lockScroll();
+            spawnParticles('dgParticles2', 'rgba(34,211,238,0.8)', 'rgba(139,92,246,0.6)');
+            if (isIOS) {
+                document.getElementById('dgStep1Icon').textContent = '⬆️';
+                document.getElementById('dgStep1Text').innerHTML =
+                    'في <strong>Safari</strong>، اضغط زر المشاركة (السهم) في الأسفل';
+                document.getElementById('dgIosNote').classList.remove('hidden');
+            } else {
+                document.getElementById('dgStep1Icon').textContent = '⋮';
+                document.getElementById('dgStep1Text').innerHTML =
+                    'اضغط على <strong>القائمة</strong> (النقاط الثلاث) في أعلى Chrome';
+            }
+        }
+        */
+    })();
+    </script>
+
+    <!-- ══ SPLASH SCREEN ══ -->
+    <div id="splashScreen">
+        <div class="splash-stars"></div>
+        <div class="splash-grid"></div>
+        <div class="splash-orb splash-orb-1"></div>
+        <div class="splash-orb splash-orb-2"></div>
+        <div class="splash-orb splash-orb-3"></div>
+
+        <!-- Made by tag — يظهر أول -->
+        <div class="splash-maker-tag">✦ Made by Omar Belal ✦</div>
+
+        <div class="splash-logo-wrap">
+            <div class="splash-icon-ring">
+                <img src="icon-192.png" alt="مهارة" onerror="this.style.display='none';this.parentElement.querySelector('.splash-icon-fallback').style.display='block'">
+                <span class="splash-icon-fallback" style="display:none">⚡</span>
+            </div>
+            <div class="splash-title">مهارة</div>
+            <div class="splash-title-en">Mahara</div>
+            <div class="splash-sub">حرفيي بورسعيد في مكان واحد</div>
+        </div>
+
+        <div class="splash-loader-wrap">
+            <div class="splash-loader-track">
+                <div class="splash-loader-fill" id="splashFill"></div>
+            </div>
+            <div class="splash-loader-txt" id="splashTxt">جاري التحميل...</div>
+        </div>
+
+        <div class="splash-dots">
+            <div class="splash-dot"></div>
+            <div class="splash-dot"></div>
+            <div class="splash-dot"></div>
+        </div>
+    </div>
+
+    <!-- خلفية -->
+    <div class="bg-canvas"></div>
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- هيدر -->
+    <header>
+        <nav>
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                مهارة
+            </div>
+            <ul class="nav-links">
+                <li><a href="offers.html">🔥 عروض</a></li>
+                <li><a href="my-bookings.html" id="myBookingsLink" style="display:none">📋 حجوزاتي</a></li>
+                <li id="trackNavWrap" style="display:none"><a href="track.html" id="trackNavLink">📍 حجزي</a></li>
+                <li><a href="register.html" id="registerNavLink">سجّل</a></li>
+                <li style="display:none" id="subNavWrap"><a href="register.html" id="subNavLink" class="active"></a></li>
+                <li><a href="feedback.html" class="feedback-nav-link">💬 رأيك</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- هيرو -->
+    <section class="hero">
+        <div class="hero-badge">
+            <span class="badge-dot"></span>
+            متاح الآن • MADE BY OMAR_BELAL
+        </div>
+        <h1>
+            <span class="line1">كل المهن في مكان واحد</span>
+            <span class="line2">اختار وانت مطمن 🔧</span>
+        </h1>
+        <p>اعثر على أفضل الحرفيين والمتخصصين في محافظتك بكل سهولة</p>
+        <!-- زرار بيتغير حسب حالة العامل -->
+        <a href="register.html" class="cta-btn" id="heroCta">
+            ✨ سجل معنا الآن
+        </a>
+
+        <!-- زرار تحميل التطبيق — بيظهر على أندرويد فقط -->
+        <div id="downloadAppWrap" style="display:none; margin-top: 1rem; animation: slideUp 0.8s ease-out 0.45s backwards;">
+            <a id="downloadAppBtn" href="#" class="download-app-btn" onclick="downloadApp(event)">
+                <span class="dl-icon">📲</span>
+                <div class="dl-text">
+                    <span class="dl-title" data-i18n="addToHome">أضف للشاشة الرئيسية</span>
+                    <span class="dl-sub" data-i18n="installFree">ثبّت التطبيق مجاناً</span>
+                </div>
+                <span class="dl-arrow">←</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- ══ AI MODAL ══ -->
+    <div class="ai-modal-overlay" id="aiModalOverlay">
+        <div class="ai-modal" id="aiModalBox">
+            <div class="ai-modal-head">
+                <div class="ai-modal-robot">🤖</div>
+                <div class="ai-modal-head-info">
+                    <div class="ai-modal-title">مساعد مهارة الذكي</div>
+                    <div class="ai-modal-status" id="aiModalStatusText">
+                        <span class="ai-status-dot" id="aiStatusDot"></span>
+                        متصل الآن
+                    </div>
+                </div>
+                <button class="ai-modal-close" id="aiModalCloseBtn">×</button>
+            </div>
+            <div class="ai-chat-area" id="aiChatArea"></div>
+            <div class="ai-modal-footer">
+                <input class="ai-modal-input" id="aiModalInput" placeholder="اكتب مشكلتك هنا..." disabled />
+                <button class="ai-modal-send" id="aiSendBtn" onclick="tryAiSend()" disabled>إرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- احصائيات -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-num" id="workerCount">—</div>
+            <div class="stat-label" data-i18n="workers">عامل مسجل</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num" id="professionCount">—</div>
+            <div class="stat-label" data-i18n="professions">مهنة</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">27</div>
+            <div class="stat-label" data-i18n="provinces">محافظة</div>
+        </div>
+    </div>
+
+    <!-- بحث -->
+    <div class="search-wrap">
+        <div class="search-box">
+            <span class="search-icon-el">🔍</span>
+            <input type="text" class="search-input" id="searchInput" placeholder="ابحث عن مهنة أو اسم عامل..." data-i18n-placeholder="search" autocomplete="off">
+            <button class="clear-btn" id="clearSearch">×</button>
+        </div>
+    </div>
+
+    <!-- ══ AI STRIP ══ -->
+    <div class="ai-strip-wrap">
+        <button class="ai-strip-btn" onclick="openAiModal()">
+            <span class="ai-strip-icon">🤖</span>
+            <div class="ai-strip-text">
+                <span class="ai-strip-title">مساعد مهارة الذكي</span>
+                <span class="ai-strip-sub">اكتب مشكلتك وأنا أختارلك الحرفي</span>
+            </div>
+            <span class="ai-strip-arrow">←</span>
+        </button>
+    </div>
+
+    <!-- ترتيب -->
+    <div class="sort-wrap">
+        <span class="sort-lbl">ترتيب:</span>
+        <button class="sort-btn" id="btnRating" onclick="setSort('rating')" data-i18n="sortRating">⭐ الأعلى تقييم</button>
+        <button class="sort-btn active" id="btnNew" onclick="setSort('new')" data-i18n="sortNew">🕐 الأحدث</button>
+    </div>
+
+    <!-- فلتر المنطقة -->
+    <div class="area-filter-wrap" id="areaFilterWrap">
+        <span class="area-lbl">📍 المنطقة:</span>
+        <button class="area-btn active" onclick="setArea('all')" id="area-all">كل بورسعيد</button>
+        <button class="area-btn" onclick="setArea('الزهور')" id="area-الزهور">الزهور</button>
+        <button class="area-btn" onclick="setArea('المناخ')" id="area-المناخ">المناخ</button>
+        <button class="area-btn" onclick="setArea('العرب')" id="area-العرب">العرب</button>
+        <button class="area-btn" onclick="setArea('الضواحي')" id="area-الضواحي">الضواحي</button>
+        <button class="area-btn" onclick="setArea('فؤاد')" id="area-فؤاد">بورفؤاد</button>
+        <button class="area-btn" onclick="setArea('الجمهورية')" id="area-الجمهورية">الجمهورية</button>
+    </div>
+
+    <!-- فلتر المهن -->
+    <div class="filter-wrap" id="filterWrap">
+        <span class="filter-lbl">فلتر:</span>
+        <button class="filter-btn active" onclick="setFilter('all')" id="filter-all">
+            🔍 الكل <span class="filter-count" id="fc-all">0</span>
+        </button>
+    </div>
+
+    <!-- قسم المهن -->
+    <!-- ══ LOADING STATUS BANNER ══ -->
+    <div id="workersLoadingStatus" class="workers-loading-status loading">
+        <div class="wls-bar"></div>
+        <span id="wlsText">جاري التحميل...</span>
+        <button id="wlsRefreshBtn" onclick="manualRefreshWorkers()"><span class="ri">↻</span> تحديث</button>
+    </div>
+
+    <section class="section-wrap" id="professions">
+        <div class="section-head">
+            <h2>👷 المهن المتاحة</h2>
+            <div class="section-line"></div>
+        </div>
+        <div id="professionsContainer" class="professions-grid">
+            <!-- Skeleton - بيظهر فوراً -->
+            <div class="skeleton-card"><div class="sk-line m"></div><div class="sk-line s"></div><div class="sk-line l"></div><div class="sk-btns"><div class="sk-btn"></div><div class="sk-btn"></div><div class="sk-btn"></div></div></div>
+            <div class="skeleton-card"><div class="sk-line m"></div><div class="sk-line s"></div><div class="sk-line l"></div><div class="sk-btns"><div class="sk-btn"></div><div class="sk-btn"></div><div class="sk-btn"></div></div></div>
+            <div class="skeleton-card"><div class="sk-line m"></div><div class="sk-line s"></div><div class="sk-line l"></div><div class="sk-btns"><div class="sk-btn"></div><div class="sk-btn"></div><div class="sk-btn"></div></div></div>
+        </div>
+    </section>
+
+    <!-- فوتر -->
+    <footer>
+        <div class="footer-logo">⚡ مهارة</div>
+        <p>© 2026 Mahara • جميع الحقوق محفوظة لـ عمر بلال</p>
+        <p style="font-size:0.65rem;margin-top:0.3rem;opacity:0.5">Made by Omar Belal</p>
+    </footer>
+
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwxotlb0pSAGiIdDjB_SSW3N6HL5_7BhhPqgRLtWU6s1KoG2oANMw2prqlyyr274ahAMg/exec';
+
+        // ══ PWA Install Prompt ══
+        (function() {
+            var deferredPrompt = null;
+            var wrap = document.getElementById('downloadAppWrap');
+            var btn  = document.getElementById('downloadAppBtn');
+
+            // أندرويد كروم بيبعت الحدث ده لما يكون ممكن تضيف للهوم سكرين
+            window.addEventListener('beforeinstallprompt', function(e) {
+                e.preventDefault();
+                deferredPrompt = e;
+                // وريّ الزرار بس لو في نت
+                if (wrap && navigator.onLine) wrap.style.display = 'block';
+            });
+
+            // لو انقطع النت — اخبي الزرار
+            window.addEventListener('offline', function() {
+                if (wrap) wrap.style.display = 'none';
+            });
+            // لو رجع النت وعنده prompt — وريّه
+            window.addEventListener('online', function() {
+                if (wrap && deferredPrompt) wrap.style.display = 'block';
+            });
+
+            // لو اتنصّب بالفعل — اخبي الزرار
+            window.addEventListener('appinstalled', function() {
+                if (wrap) wrap.style.display = 'none';
+                deferredPrompt = null;
+            });
+
+            window.downloadApp = function(e) {
+                e.preventDefault();
+                if (!deferredPrompt) {
+                    // لو الـ prompt مش موجود — وريله رسالة
+                    alert('افتح الصفحة من متصفح Chrome على أندرويد لتثبيت التطبيق');
+                    return;
+                }
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(function(result) {
+                    if (result.outcome === 'accepted') {
+                        if (wrap) wrap.style.display = 'none';
+                    }
+                    deferredPrompt = null;
+                });
+            };
+        })();
+
+        // ══ PWA ══
+    
+        // ══ إصلاح سكرول الـ area filter على الموبايل ══
+        (function(){
+            var wrap = document.getElementById('areaFilterWrap');
+            if (!wrap) return;
+
+            var isDown = false, startX, scrollLeft;
+
+            // دعم السحب باليد على الموبايل (بدون تعليق)
+            wrap.addEventListener('touchstart', function(e){
+                isDown = true;
+                startX = e.touches[0].pageX - wrap.offsetLeft;
+                scrollLeft = wrap.scrollLeft;
+            }, { passive: true });
+
+            wrap.addEventListener('touchmove', function(e){
+                if (!isDown) return;
+                var x = e.touches[0].pageX - wrap.offsetLeft;
+                var walk = (x - startX);
+                wrap.scrollLeft = scrollLeft - walk;
+            }, { passive: true });
+
+            wrap.addEventListener('touchend', function(){ isDown = false; }, { passive: true });
+
+            // سكرول ناعم لما يضغط على زرار عشان يبقى في الشاشة
+            document.querySelectorAll('.area-btn').forEach(function(btn){
+                btn.addEventListener('click', function(){
+                    var btnRect  = btn.getBoundingClientRect();
+                    var wrapRect = wrap.getBoundingClientRect();
+                    var offset   = btn.offsetLeft - wrap.offsetLeft - (wrap.offsetWidth / 2) + (btn.offsetWidth / 2);
+                    wrap.scrollTo({ left: offset, behavior: 'smooth' });
+                });
+            });
+        })();
+
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+        // ══ State ══
+        let allWorkersList = [];
+        let allRatings = [];
+        let currentSort = 'new';
+        let dataLoaded = false; // هل البيانات جت من السيرفر؟
+
+        // ══ Fetch with Retry ══
+        async function fetchRetry(url, n=3) {
+            for (let i=0; i<n; i++) {
+                try { return await fetch(url); }
+                catch(e) { if(i===n-1) throw e; await new Promise(r=>setTimeout(r,1500)); }
+            }
+        }
+
+        const CACHE_TTL = 15 * 60 * 1000; // 15 دقيقة
+
+        async function loadWorkers() {
+            const cached = localStorage.getItem('mh_rated');
+            if (cached) {
+                try {
+                    const data = JSON.parse(cached);
+                    if (data.workers && data.workers.length > 0) {
+                        // ورّي الكاش فوراً
+                        allWorkersList = data.workers || [];
+                        allRatings     = data.ratings || [];
+                        dataLoaded     = true;
+                        displayWorkers();
+
+                        const age = data.ts ? (Date.now() - data.ts) : Infinity;
+                        if (age > CACHE_TTL) {
+                            // كاش قديم — حدّث في الخلفية بهدوء
+                            fetchInBackground();
+                        } else {
+                            // كاش طازج — مش محتاج سيرفر
+                            setLoadingStatus('done');
+                        }
+                        return;
+                    }
+                } catch {}
+            }
+            // مفيش كاش — جيب من السيرفر
+            displayWorkers();
+            fetchInBackground();
+        }
+
+        let _firstLoad = true;
+        function setLoadingStatus(state, count) {
+            const el = document.getElementById('workersLoadingStatus');
+            const txt = document.getElementById('wlsText');
+            if (!el || !txt) return;
+            if (state === 'loading') {
+                el.className = 'workers-loading-status loading';
+                txt.textContent = _firstLoad ? 'جاري التحميل...' : 'جاري المزامنة...';
+            } else if (state === 'done') {
+                el.className = 'workers-loading-status done';
+                txt.textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-EG', {hour:'2-digit',minute:'2-digit'});
+                _firstLoad = false;
+            }
+        }
+
+        function fetchInBackground() {
+            setLoadingStatus('loading');
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 25000);
+
+            // نجيب العمال + التقييمات + كل التعليقات في نفس الوقت
+            Promise.all([
+                fetch(SCRIPT_URL + '?action=getWorkers',  { signal: controller.signal }),
+                fetch(SCRIPT_URL + '?action=getRatings',  { signal: controller.signal }),
+                fetch(SCRIPT_URL + '?action=getReviews&workerPhone=all', { signal: controller.signal })
+                    .catch(() => null) // لو فشلت مش مشكلة
+            ])
+            .then(async ([wRes, rRes, rvRes]) => {
+                clearTimeout(timeout);
+                const wData = await wRes.json();
+                const rData = await rRes.json();
+
+                if (wData.success && wData.workers) {
+                    allWorkersList = wData.workers;
+                    allRatings = (rData.success && rData.ratings) ? rData.ratings : [];
+
+                    // حفظ العمال والتقييمات
+                    localStorage.setItem('mh_rated', JSON.stringify({
+                        workers: allWorkersList,
+                        ratings: allRatings,
+                        ts: Date.now()
+                    }));
+
+                    // حفظ التعليقات لكل عامل بشكل منفصل في الـ cache
+                    // عشان worker-details تلاقيها جاهزة فوراً
+                    if (allRatings.length > 0) {
+                        const byPhone = {};
+                        allRatings.forEach(r => {
+                            const p = (r.workerPhone||'').toString().replace(/[^0-9]/g,'').slice(-10);
+                            if (!byPhone[p]) byPhone[p] = [];
+                            byPhone[p].push(r);
+                        });
+                        Object.keys(byPhone).forEach(phone => {
+                            localStorage.setItem('reviews_' + phone, JSON.stringify(byPhone[phone]));
+                        });
+                    }
+
+                    dataLoaded = true;
+                    displayWorkers();
+                    setLoadingStatus('done', allWorkersList.length);
+                } else {
+                    dataLoaded = true;
+                    displayWorkers();
+                    setLoadingStatus('done', 0);
+                }
+            })
+            .catch(() => {
+                clearTimeout(timeout);
+                setLoadingStatus('done', allWorkersList.length);
+            });
+        }
+
+        function manualRefreshWorkers() {
+            const btn = document.getElementById('wlsRefreshBtn');
+            if (!btn || btn.classList.contains('spinning')) return;
+            btn.classList.add('spinning');
+            btn.disabled = true;
+            const done = () => { btn.classList.remove('spinning'); btn.disabled = false; };
+            const controller = new AbortController();
+            const timeout = setTimeout(() => { controller.abort(); done(); }, 25000);
+            setLoadingStatus('loading');
+            Promise.all([
+                fetch(SCRIPT_URL + '?action=getWorkers',  { signal: controller.signal }),
+                fetch(SCRIPT_URL + '?action=getRatings',  { signal: controller.signal }),
+                fetch(SCRIPT_URL + '?action=getReviews&workerPhone=all', { signal: controller.signal }).catch(() => null)
+            ])
+            .then(async ([wRes, rRes]) => {
+                clearTimeout(timeout);
+                const wData = await wRes.json();
+                const rData = await rRes.json();
+                if (wData.success && wData.workers) {
+                    allWorkersList = wData.workers;
+                    allRatings = (rData.success && rData.ratings) ? rData.ratings : [];
+                    localStorage.setItem('mh_rated', JSON.stringify({ workers: allWorkersList, ratings: allRatings, ts: Date.now() }));
+                    dataLoaded = true;
+                    displayWorkers();
+                }
+                setLoadingStatus('done');
+                done();
+            })
+            .catch(() => { clearTimeout(timeout); setLoadingStatus('done'); done(); });
+        }
+
+        // تحديث لما ترجع للصفحة — بس لو الكاش قديم
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible') {
+                try {
+                    const cached = localStorage.getItem('mh_rated');
+                    if (cached) {
+                        const data = JSON.parse(cached);
+                        const age  = data.ts ? (Date.now() - data.ts) : Infinity;
+                        if (age > CACHE_TTL) fetchInBackground();
+                    } else {
+                        fetchInBackground();
+                    }
+                } catch { fetchInBackground(); }
+            }
+        });
+
+        function getWorkerRating(phone) {
+            const wr = allRatings.filter(r => r.workerPhone === phone);
+            if (!wr.length) return { avg: null, count: 0 };
+            const avg = parseFloat((wr.reduce((s,r)=>s+Number(r.rating),0)/wr.length).toFixed(1));
+            return { avg, count: wr.length };
+        }
+
+        function displayWorkers() {
+            const container = document.getElementById('professionsContainer');
+
+            // لو البيانات لسه مجتش، فضل الـ skeleton
+            if (!dataLoaded && allWorkersList.length === 0) return;
+
+            document.getElementById('workerCount').textContent = allWorkersList.length;
+
+            if (!allWorkersList || allWorkersList.length === 0) {
+                container.innerHTML = `
+                    <div class="no-results" style="grid-column:1/-1">
+                        <div class="no-results-icon">📋</div>
+                        <h3>مفيش عمال في الوقت الحالي!</h3>
+                        <p>كن أول من يسجل معنا</p><br>
+                        <a href="register.html" class="cta-btn" style="font-size:0.9rem;padding:0.7rem 1.5rem">سجل الآن</a>
+                    </div>
+                `;
+                return;
+            }
+
+            // دمج التقييمات مع العمال
+            const workers = allWorkersList.map(w => {
+                const r = getWorkerRating(w.phone);
+                return { ...w, avgRating: r.avg, ratingCount: r.count };
+            });
+
+            // ترتيب لو اختار الأعلى تقييم
+            if (currentSort === 'rating') {
+                workers.sort((a,b) => (b.avgRating||0) - (a.avgRating||0));
+            }
+
+            const professions = {};
+            workers.forEach(w => {
+                if (!professions[w.profession]) professions[w.profession] = [];
+                professions[w.profession].push(w);
+            });
+
+            document.getElementById('professionCount').textContent = Object.keys(professions).length;
+
+            const icons = {
+                'نقاش': '🎨', 'سباك': '🔧', 'كهربائي': '⚡', 'نجار': '🪚',
+                'محلات موبايلات': '📱', 'ميكانيكي': '🔩', 'بناء': '🏗️',
+                'حداد': '🔨', 'لحام': '🔥', 'ألمنيوم': '🪟'
+            };
+
+            container.innerHTML = '';
+            Object.keys(professions).forEach((profession, idx) => {
+                const card = document.createElement('div');
+                card.className = 'profession-card';
+                card.style.animationDelay = `${idx * 0.07}s`;
+                card.dataset.profession = profession.toLowerCase();
+
+                const icon = icons[profession] || '👷';
+                const list = professions[profession];
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-icon-wrap">${icon}</div>
+                        <div class="card-info">
+                            <div class="card-title">${profession}</div>
+                            <div class="card-meta">متخصصون في ${profession}</div>
+                        </div>
+                        <div class="workers-badge">${list.length} عامل</div>
+                    </div>
+                    <div class="workers-list" id="wl-${idx}">
+                        <div class="workers-list-inner">
+                            <div class="workers-divider"></div>
+                            ${list.map((w, wi) => {
+                                const isTop = w.avgRating >= 4 && w.ratingCount >= 2;
+                                const starsHtml = w.avgRating
+                                    ? `<div class="worker-rating-row">
+                                        <span class="w-stars">${'★'.repeat(Math.round(w.avgRating))}${'☆'.repeat(5-Math.round(w.avgRating))}</span>
+                                        <span class="w-rating-num">${w.avgRating}</span>
+                                        <span class="w-rating-count">(${w.ratingCount})</span>
+                                       </div>`
+                                    : `<div class="worker-rating-row"><span class="w-no-rating">بدون تقييم بعد</span></div>`;
+                                // شارة موثق لو عنده كود رسمي
+                                const isVerified = w.code && w.code.toString().trim().length > 0;
+                                return `
+                                <div class="worker-item" data-worker-name="${w.name.toLowerCase()}">
+                                    ${isVerified ? '<div class="verified-worker-badge">✅ موثق</div>' : ''}
+                                    ${isTop ? '<div class="top-worker-badge">🏆 الأعلى تقييم</div>' : ''}
+                                    <div class="worker-top">
+                                        <div class="worker-name">👤 ${w.name}</div>
+                                        <div class="worker-location">📍 ${w.governorate || 'غير محدد'}</div>
+                                    </div>
+                                    ${starsHtml}
+                                    <div class="worker-info">🎂 ${w.age} سنة</div>
+                                    <div class="worker-btns">
+                                        <a href="tel:${w.phone}" class="w-btn w-btn-call">📞 اتصال</a>
+                                        <a href="https://wa.me/${w.whatsapp}" class="w-btn w-btn-wa" target="_blank">💬 واتساب</a>
+                                        <button class="w-btn w-btn-det" onclick="viewDetails('${profession}',${wi});event.stopPropagation()">⭐ تفاصيل</button>
+                                    </div>
+                                </div>
+                            `}).join('')}
+                        </div>
+                    </div>
+                `;
+
+                card.querySelector('.card-header').addEventListener('click', () => {
+                    const wl = document.getElementById(`wl-${idx}`);
+                    wl.classList.toggle('show');
+                    card.classList.toggle('card-expanded');
+                });
+
+                container.appendChild(card);
+            });
+
+            window.allProfessions = professions;
+            buildFilterButtons(professions);
+            // رجّع الفلتر للـ "الكل" بعد كل تحديث
+            if (currentFilter !== 'all') setFilter(currentFilter);
+            setupSearch();
+        }
+
+        function setSort(type) {
+            currentSort = type;
+            document.getElementById('btnRating').classList.toggle('active', type==='rating');
+            document.getElementById('btnNew').classList.toggle('active', type==='new');
+            displayWorkers();
+        }
+
+        function viewDetails(profName, wi) {
+            const worker = window.allProfessions[profName][wi];
+            localStorage.setItem('selectedWorker', JSON.stringify(worker));
+            sessionStorage.setItem('selectedWorker', JSON.stringify(worker));
+            window.location.href = 'worker-details.html';
+        }
+
+        // ══ Filter Logic ══
+        let currentFilter = 'all';
+
+        function setFilter(prof) {
+            currentFilter = prof;
+            // تفعيل الزرار المختار
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            const activeBtn = document.getElementById('filter-' + prof.replace(/\s/g,'_'));
+            if (activeBtn) activeBtn.classList.add('active');
+
+            // تطبيق الفلتر
+            const cards = document.querySelectorAll('.profession-card');
+            cards.forEach(card => {
+                if (prof === 'all') {
+                    card.classList.remove('hidden');
+                } else {
+                    const cardProf = card.dataset.profession;
+                    card.classList.toggle('hidden', cardProf !== prof.toLowerCase());
+                }
+            });
+
+            // لو مفيش نتايج
+            const container = document.getElementById('professionsContainer');
+            const old = container.querySelector('.no-results');
+            if (old) old.remove();
+            const visible = document.querySelectorAll('.profession-card:not(.hidden)').length;
+            if (visible === 0) {
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="no-results" style="grid-column:1/-1">
+                        <div class="no-results-icon">🔍</div>
+                        <h3>مفيش عمال في "${prof}" دلوقتي</h3>
+                        <p>جرب مهنة تانية</p>
+                    </div>`);
+            }
+        }
+
+        // ══ فلتر المنطقة ══
+        let currentArea = 'all';
+        function setArea(area) {
+            currentArea = area;
+            document.querySelectorAll('.area-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById('area-' + area);
+            if (btn) btn.classList.add('active');
+            // أعد عرض الكروت مع فلتر المنطقة
+            filterByArea();
+        }
+
+        function filterByArea() {
+            const cards = document.querySelectorAll('.profession-card');
+            cards.forEach(card => {
+                if (currentArea === 'all') {
+                    card.classList.remove('hidden');
+                    return;
+                }
+                // فلتر العمال داخل الكارد حسب المنطقة
+                const items = card.querySelectorAll('.worker-item');
+                let hasMatch = false;
+                items.forEach(item => {
+                    const loc = (item.querySelector('.worker-location')?.textContent || '').toLowerCase();
+                    const show = loc.includes(currentArea.toLowerCase());
+                    item.style.display = show ? '' : 'none';
+                    if (show) hasMatch = true;
+                });
+                card.classList.toggle('hidden', !hasMatch);
+            });
+        }
+
+        function buildFilterButtons(professions) {
+            const wrap = document.getElementById('filterWrap');
+            if (!wrap) return;
+
+            const icons = {
+                'نقاش':'🎨','سباك':'🔧','كهربائي':'⚡','نجار':'🪚',
+                'محلات موبايلات':'📱','ميكانيكي':'🔩','بناء':'🏗️',
+                'حداد':'🔨','لحام':'🔥','ألمنيوم':'🪟'
+            };
+
+            // حدّث عداد الكل
+            const totalCount = document.getElementById('fc-all');
+            let total = 0;
+            Object.values(professions).forEach(w => total += w.length);
+            if (totalCount) totalCount.textContent = total;
+
+            // شيل الأزرار القديمة غير "الكل"
+            wrap.querySelectorAll('.filter-btn:not(#filter-all)').forEach(b => b.remove());
+
+            // أضف زرار لكل مهنة
+            Object.keys(professions).forEach(prof => {
+                const count = professions[prof].length;
+                const icon  = icons[prof] || '👷';
+                const id    = 'filter-' + prof.replace(/\s/g,'_');
+                const btn   = document.createElement('button');
+                btn.className  = 'filter-btn';
+                btn.id         = id;
+                btn.innerHTML  = `${icon} ${prof} <span class="filter-count">${count}</span>`;
+                btn.onclick    = () => setFilter(prof);
+                wrap.appendChild(btn);
+            });
+        }
+
+        function setupSearch() {
+            const inp = document.getElementById('searchInput');
+            const clr = document.getElementById('clearSearch');
+            inp.addEventListener('input', e => {
+                const term = e.target.value.toLowerCase().trim();
+                clr.classList.toggle('show', !!term);
+                filterCards(term);
+            });
+            clr.addEventListener('click', () => {
+                inp.value = '';
+                clr.classList.remove('show');
+                filterCards('');
+                inp.focus();
+            });
+        }
+
+        function filterCards(term) {
+            const cards = document.querySelectorAll('.profession-card');
+            const container = document.getElementById('professionsContainer');
+            let visible = 0;
+
+            cards.forEach(card => {
+                const prof = card.dataset.profession;
+                const items = card.querySelectorAll('.worker-item');
+                let match = false;
+
+                if (prof.includes(term)) {
+                    match = true;
+                    items.forEach(i => i.style.display = '');
+                } else {
+                    items.forEach(i => {
+                        const nm = i.dataset.workerName;
+                        const show = nm && nm.includes(term);
+                        i.style.display = show ? '' : 'none';
+                        if (show) match = true;
+                    });
+                }
+
+                card.classList.toggle('hidden', !match);
+                if (match) {
+                    visible++;
+                    if (term) {
+                        card.querySelector('.workers-list').classList.add('show');
+                        card.classList.add('card-expanded');
+                    }
+                }
+            });
+
+            const old = container.querySelector('.no-results');
+            if (old) old.remove();
+
+            if (visible === 0 && term) {
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="no-results" style="grid-column:1/-1">
+                        <div class="no-results-icon">🔍</div>
+                        <h3>لم يتم العثور على نتائج</h3>
+                        <p>جرب بحث مختلف</p>
+                    </div>
+                `);
+            }
+        }
+
+        function showError(msg) {
+            document.getElementById('professionsContainer').innerHTML = `
+                <div class="no-results" style="grid-column:1/-1">
+                    <div class="no-results-icon">⚠️</div>
+                    <h3>${msg}</h3>
+                    <p>يرجى المحاولة مرة أخرى لاحقاً</p>
+                </div>
+            `;
+        }
+
+        // ══ حالة الاشتراك — من الجهاز فوراً ══
+        (function() {
+            // قراءة البيانات — بنستخدم مفتاح واحد + fallback للقديم
+            let raw = localStorage.getItem('mh_worker_identity');
+            if (!raw) {
+                const old = localStorage.getItem('mh_worker_login');
+                if (old) { localStorage.setItem('mh_worker_identity', old); raw = old; }
+            }
+            if (!raw) {
+                // مش عامل — شوف هل عميل مسجل؟
+                const clientRaw = localStorage.getItem('mh_client_identity');
+                if (clientRaw) {
+                    try {
+                        const c = JSON.parse(clientRaw);
+                        if (c && c.name) {
+                            // ✅ عميل مسجل — غيّر الـ hero button
+                            const heroCta = document.getElementById('heroCta');
+                            if (heroCta) {
+                                heroCta.href = 'client-account.html';
+                                heroCta.innerHTML = '👤 شوف حسابك';
+                                heroCta.style.background = 'linear-gradient(135deg, #06b6d4, #0891b2)';
+                                heroCta.style.boxShadow = '0 0 30px rgba(6,182,212,0.4), 0 4px 15px rgba(0,0,0,0.3)';
+                            }
+                            // غيّر زرار الـ nav
+                            const regItem = document.getElementById('registerNavLink')?.closest('li');
+                            const subItem = document.getElementById('subNavWrap');
+                            const subLink = document.getElementById('subNavLink');
+                            if (regItem) regItem.style.display = 'none';
+                            if (subItem) subItem.style.display = '';
+                            if (subLink) {
+                                subLink.href = 'client-account.html';
+                                subLink.textContent = '👤 ' + c.name.split(' ')[0];
+                                subLink.classList.add('active');
+                            }
+                            // ورّي زرار تتبع الحجز
+                            const trackWrap = document.getElementById('trackNavWrap');
+                            if (trackWrap) trackWrap.style.display = '';
+                        }
+                    } catch {}
+                } else {
+                    // مش عامل ومش عميل — ورّي زرار تتبع الحجز بس
+                    const trackWrap = document.getElementById('trackNavWrap');
+                    if (trackWrap) trackWrap.style.display = '';
+                }
+                return;
+            }
+
+            let d;
+            try { d = JSON.parse(raw); } catch { return; }
+            if (!d || !d.phone) return;
+
+            // عناصر الـ nav
+            const regItem  = document.getElementById('registerNavLink')?.closest('li');
+            const subItem  = document.getElementById('subNavWrap');
+            const subLink  = document.getElementById('subNavLink');
+            const bookLink = document.getElementById('myBookingsLink');
+            const heroCta  = document.getElementById('heroCta');
+
+            // إخفاء "سجل الآن" من الـ nav دايماً لو مسجل
+            // وإخفاء زرار تتبع الحجز لأنه عامل مش عميل
+            if (regItem) regItem.style.display = 'none';
+            if (subItem) subItem.style.display = '';
+            const trackWrapWorker = document.getElementById('trackNavWrap');
+            if (trackWrapWorker) trackWrapWorker.style.display = 'none';
+
+            // حساب الأيام المتبقية
+            let days = 0;
+            if (d.expireDate) {
+                days = Math.ceil((new Date(d.expireDate) - new Date()) / (1000*60*60*24));
+            } else {
+                days = 999; // قديم بدون تاريخ → اعتبره active
+            }
+
+            if (days > 0) {
+                // ✅ اشتراك ساري
+                if (bookLink) bookLink.style.display = '';
+                if (subLink) {
+                    subLink.href = 'my-account.html';
+                    subLink.textContent = '👤 حسابي';
+                    subLink.classList.add('active');
+                    subLink.style.color = '';
+                    if (days <= 5 && days !== 999) {
+                        subLink.style.color = '#f59e0b';
+                        subLink.textContent = '⚠️ ' + days + ' أيام';
+                    }
+                }
+                // ✅ زرار الـ hero يتحول لـ "شوف حسابك"
+                if (heroCta) {
+                    heroCta.href = 'my-account.html';
+                    heroCta.innerHTML = '👤 شوف حسابك';
+                    heroCta.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                    heroCta.style.boxShadow = '0 0 30px rgba(16,185,129,0.4), 0 4px 15px rgba(0,0,0,0.3)';
+                }
+            } else {
+                // ❌ اشتراك منتهي
+                if (bookLink) bookLink.style.display = 'none';
+                // شيل "حجوزاتي" و"حسابي" من الـ nav
+                const regItem2 = document.getElementById('registerNavLink')?.closest('li');
+                if (regItem2) regItem2.style.display = 'none';
+                if (subItem) subItem.style.display = '';
+                if (subLink) {
+                    subLink.href = 'my-account.html';
+                    subLink.textContent = '🔴 جدد اشتراكك';
+                    subLink.classList.add('active');
+                    subLink.style.color = '#ef4444';
+                    subLink.style.borderColor = 'rgba(239,68,68,0.4)';
+                    subLink.style.background = 'rgba(239,68,68,0.08)';
+                    subLink.style.fontWeight = '700';
+                }
+                // ❌ زرار الـ hero يتحول لـ "جدد اشتراكك"
+                if (heroCta) {
+                    heroCta.href = 'my-account.html';
+                    heroCta.innerHTML = '🔴 جدد اشتراكك';
+                    heroCta.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+                    heroCta.style.boxShadow = '0 0 30px rgba(239,68,68,0.4), 0 4px 15px rgba(0,0,0,0.3)';
+                }
+            }
+        })();
+
+        loadWorkers();
+
+        // ══ تحديث حالة الاشتراك كل 30 ثانية ══
+        (function() {
+            let raw = localStorage.getItem('mh_worker_identity');
+            if (!raw) return;
+            let d; try { d = JSON.parse(raw); } catch { return; }
+            if (!d || !d.phone) return;
+
+            let _lastStatus = '';
+
+            async function checkSubscription() {
+                const heroCta = document.getElementById('heroCta');
+                if (!heroCta || !heroCta.href.includes('my-account')) return;
+
+                // ضيف wave animation على الزرار
+                heroCta.classList.add('syncing');
+
+                try {
+                    const raw2 = localStorage.getItem('mh_worker_identity');
+                    if (raw2) { try { d = JSON.parse(raw2); } catch {} }
+
+                    const res = await fetch(SCRIPT_URL + '?action=checkWorkerStatus&phone=' + encodeURIComponent(d.phone) + '&t=' + Date.now());
+                    const data = await res.json();
+                    heroCta.classList.remove('syncing');
+
+                    if (!data || data.status === 'not_found') return;
+
+                    // مقارنة الحالة — لو مفيش تغيير متعملش حاجة
+                    const newStatus = data.status + '_' + (data.daysLeft || 0);
+                    const changed = newStatus !== _lastStatus;
+                    _lastStatus = newStatus;
+
+                    if (data.status === 'active') {
+                        const days = data.daysLeft || 999;
+                        d.expireDate = data.expireDate || d.expireDate;
+                        localStorage.setItem('mh_worker_identity', JSON.stringify(d));
+
+                        heroCta.href = 'my-account.html';
+                        // دايماً حدّث لو active — مش بس لو changed
+                        if (days <= 5 && days !== 999) {
+                            heroCta.innerHTML = '⚠️ ' + days + ' أيام متبقية';
+                            heroCta.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
+                            heroCta.style.boxShadow = '0 0 30px rgba(245,158,11,0.4)';
+                        } else {
+                            heroCta.innerHTML = '👤 شوف حسابك';
+                            heroCta.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                            heroCta.style.boxShadow = '0 0 30px rgba(16,185,129,0.4)';
+                        }
+
+                        // حدّث الـ nav — رجّع كل حاجة لطبيعتها
+                        const bookLinkAct = document.getElementById('myBookingsLink');
+                        const subLinkAct  = document.getElementById('subNavLink');
+                        const regItemAct  = document.getElementById('registerNavLink')?.closest('li');
+                        const subItemAct  = document.getElementById('subNavWrap');
+
+                        if (regItemAct) regItemAct.style.display = 'none';
+                        if (subItemAct) subItemAct.style.display = '';
+                        if (bookLinkAct) bookLinkAct.style.display = '';
+                        if (subLinkAct) {
+                            subLinkAct.href = 'my-account.html';
+                            subLinkAct.textContent = days <= 5 && days !== 999 ? '⚠️ ' + days + ' أيام' : '👤 حسابي';
+                            subLinkAct.style.color = days <= 5 && days !== 999 ? '#f59e0b' : '';
+                            subLinkAct.style.background = '';
+                            subLinkAct.style.borderColor = '';
+                        }
+
+                    } else if (data.status === 'expired') {
+                        d.expireDate = data.expireDate || d.expireDate;
+                        localStorage.setItem('mh_worker_identity', JSON.stringify(d));
+
+                        heroCta.href = 'my-account.html';
+                        heroCta.innerHTML = '🔴 جدد اشتراكك';
+                        heroCta.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+                        heroCta.style.boxShadow = '0 0 30px rgba(239,68,68,0.4)';
+
+                        if (changed) {
+                            const bookLinkExp = document.getElementById('myBookingsLink');
+                            const subLinkExp  = document.getElementById('subNavLink');
+                            if (bookLinkExp) bookLinkExp.style.display = 'none';
+                            if (subLinkExp) {
+                                subLinkExp.href = 'my-account.html';
+                                subLinkExp.textContent = '🔴 جدد اشتراكك';
+                                subLinkExp.style.color = '#ef4444';
+                            }
+                        }
+                    }
+                } catch(e) {
+                    heroCta.classList.remove('syncing');
+                }
+            }
+
+            // أول مرة بعد ثانيتين، وبعدين كل 30 ثانية
+            setTimeout(checkSubscription, 2000);
+            setInterval(checkSubscription, 30000);
+        })();
+
+    </script>
+
+    <!-- ══ PWA INSTALL PROMPT ══ -->
+    <style>
+
+        .pwa-overlay {
+            position: fixed; inset: 0; z-index: 9999;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 1.5rem; animation: fadeIn .3s ease;
+        }
+        .pwa-overlay.hidden { display: none; }
+        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+        .pwa-card {
+            background: #16161f; border: 1px solid rgba(139,92,246,0.4);
+            border-radius: 24px; padding: 2rem 1.5rem;
+            max-width: 340px; width: 100%; text-align: center;
+            box-shadow: 0 0 60px rgba(139,92,246,0.3);
+            animation: slideUp .4s ease;
+        }
+        @keyframes slideUp { from{transform:translateY(40px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+        .pwa-logo {
+            width: 80px; height: 80px; border-radius: 20px;
+            margin: 0 auto 1rem; overflow: hidden;
+            border: 2px solid rgba(139,92,246,0.4);
+            box-shadow: 0 0 25px rgba(139,92,246,0.3);
+        }
+        .pwa-logo img { width: 100%; height: 100%; object-fit: cover; }
+
+        .pwa-title {
+            font-family: 'Cairo', sans-serif; font-size: 1.3rem; font-weight: 900;
+            background: linear-gradient(135deg,#8b5cf6,#06b6d4);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; margin-bottom: .4rem;
+        }
+        .pwa-subtitle { color: #94a3b8; font-size: .85rem; margin-bottom: 1.5rem; line-height: 1.6; }
+
+        .pwa-features {
+            display: flex; justify-content: center; gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .pwa-feat { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+        .pwa-feat-icon { font-size: 1.5rem; }
+        .pwa-feat-txt { font-size: .68rem; color: #94a3b8; }
+
+        .pwa-btn-install {
+            width: 100%; padding: .9rem; border: none; border-radius: 14px;
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            color: white; font-size: 1rem; font-weight: 700;
+            font-family: 'Cairo', sans-serif; cursor: pointer;
+            box-shadow: 0 0 25px rgba(139,92,246,0.4);
+            transition: all .3s; margin-bottom: .7rem;
+        }
+        .pwa-btn-install:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(139,92,246,0.6); }
+        .pwa-btn-install:active { transform: scale(.98); }
+
+        .pwa-btn-skip {
+            background: none; border: none; color: #64748b;
+            font-size: .82rem; font-family: 'Tajawal', sans-serif;
+            cursor: pointer; padding: .3rem; text-decoration: underline;
+        }
+
+        /* رسالة "سبق وحملته" */
+        .pwa-already {
+            position: fixed; bottom: 80px; left: 1rem; right: 1rem; z-index: 9999;
+            background: #16161f; border: 1px solid rgba(16,185,129,0.4);
+            border-radius: 16px; padding: 1rem 1.2rem;
+            display: flex; align-items: center; gap: .8rem;
+            box-shadow: 0 0 30px rgba(16,185,129,0.2);
+            animation: slideFromBottom .4s ease;
+        }
+        .pwa-already.hidden { display: none; }
+        @keyframes slideFromBottom { from{transform:translateY(100px);opacity:0} to{transform:translateY(0);opacity:1} }
+        .pwa-already-icon { font-size: 2rem; flex-shrink: 0; }
+        .pwa-already-txt h4 { font-size: .9rem; font-weight: 700; color: #6ee7b7; margin-bottom: .2rem; }
+        .pwa-already-txt p { font-size: .75rem; color: #94a3b8; }
+        .pwa-already-open {
+            margin-right: auto; flex-shrink: 0;
+            padding: .5rem 1rem; border-radius: 10px;
+            background: linear-gradient(135deg,#10b981,#059669);
+            color: white; font-size: .8rem; font-weight: 700;
+            border: none; cursor: pointer; font-family: 'Tajawal', sans-serif;
+        }
+        .pwa-already-close {
+            background: none; border: none; color: #64748b;
+            font-size: 1.2rem; cursor: pointer; flex-shrink: 0;
+        }
+    </style>
+
+    <!-- Popup تحميل التطبيق -->
+    <div class="pwa-overlay hidden" id="pwaOverlay">
+        <div class="pwa-card">
+            <div class="pwa-logo"><img src="icon-192.png" alt="مهارة"></div>
+            <div class="pwa-title">⚡ مهارة</div>
+            <div class="pwa-subtitle">حمّل التطبيق على موبايلك وافتحه في أي وقت بدون متصفح!</div>
+            <div class="pwa-features">
+                <div class="pwa-feat"><span class="pwa-feat-icon">⚡</span><span class="pwa-feat-txt">سريع</span></div>
+                <div class="pwa-feat"><span class="pwa-feat-icon">📵</span><span class="pwa-feat-txt">بدون نت</span></div>
+                <div class="pwa-feat"><span class="pwa-feat-icon">🏠</span><span class="pwa-feat-txt">على الشاشة</span></div>
+            </div>
+            <button class="pwa-btn-install" id="pwaInstallBtn">📲 تحميل التطبيق الآن</button>
+            <button class="pwa-btn-skip" id="pwaSkipBtn">مش دلوقتي</button>
+        </div>
+    </div>
+
+    <!-- رسالة "سبق وحملته" -->
+    <div class="pwa-already hidden" id="pwaAlready">
+        <span class="pwa-already-icon">✅</span>
+        <div class="pwa-already-txt">
+            <h4>التطبيق محمّل!</h4>
+            <p>افتح مهارة من شاشتك مباشرة</p>
+        </div>
+        <button class="pwa-already-open" onclick="openApp()">افتح</button>
+        <button class="pwa-already-close" onclick="document.getElementById('pwaAlready').classList.add('hidden')">×</button>
+    </div>
+
+    <script>
+    // ══ PWA Install Logic ══
+    let deferredPrompt = null;
+    const INSTALLED_KEY = 'mh_pwa_installed';
+
+    // استنى الـ beforeinstallprompt event
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+
+        // لو حمّله قبل كده → ورّي رسالة تانية
+        if (localStorage.getItem(INSTALLED_KEY)) {
+            showAlreadyInstalled();
+        } else {
+            // أول مرة → ورّي الـ popup بعد ثانيتين
+            setTimeout(() => {
+                document.getElementById('pwaOverlay').classList.remove('hidden');
+            }, 2000);
+        }
+    });
+
+    // لو التطبيق اتفتح من الـ homescreen مش من المتصفح
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+        localStorage.setItem(INSTALLED_KEY, '1');
+    }
+
+    // زرار التحميل
+    document.getElementById('pwaInstallBtn').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+            localStorage.setItem(INSTALLED_KEY, '1');
+            document.getElementById('pwaOverlay').classList.add('hidden');
+        }
+        deferredPrompt = null;
+    });
+
+    // زرار "مش دلوقتي"
+    document.getElementById('pwaSkipBtn').addEventListener('click', () => {
+        document.getElementById('pwaOverlay').classList.add('hidden');
+        // هيشوفه تاني بعد 3 أيام
+        localStorage.setItem('mh_pwa_skip', Date.now());
+    });
+
+    function showAlreadyInstalled() {
+        setTimeout(() => {
+            document.getElementById('pwaAlready').classList.remove('hidden');
+            setTimeout(() => document.getElementById('pwaAlready').classList.add('hidden'), 5000);
+        }, 1000);
+    }
+
+    function openApp() {
+        // محاولة فتح التطبيق من الـ homescreen
+        window.location.href = window.location.href;
+        document.getElementById('pwaAlready').classList.add('hidden');
+    }
+
+    // لو ضغط "مش دلوقتي" من أقل من 3 أيام → ماشيش تاني
+    const skipTime = localStorage.getItem('mh_pwa_skip');
+    if (skipTime && Date.now() - parseInt(skipTime) < 3 * 24 * 60 * 60 * 1000) {
+        window.removeEventListener('beforeinstallprompt', () => {});
+    }
+
+    // لما التطبيق يتحمل بنجاح
+    window.addEventListener('appinstalled', () => {
+        localStorage.setItem(INSTALLED_KEY, '1');
+        document.getElementById('pwaOverlay').classList.add('hidden');
+        deferredPrompt = null;
+    });
+    </script>
+    <!-- ══ iOS INSTALL POPUP ══ -->
+    <style>
+
+        .ios-overlay {
+            position: fixed; inset: 0; z-index: 9998;
+            background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+            display: flex; align-items: flex-end; justify-content: center;
+            padding: 1rem; animation: fadeIn .3s ease;
+        }
+        .ios-overlay.hidden { display: none; }
+
+        .ios-card {
+            background: #16161f; border: 1px solid rgba(139,92,246,0.4);
+            border-radius: 24px 24px 20px 20px; padding: 1.5rem;
+            width: 100%; max-width: 400px;
+            box-shadow: 0 0 60px rgba(139,92,246,0.3);
+            animation: slideUp .4s ease;
+            position: relative;
+        }
+        .ios-close {
+            position: absolute; top: 1rem; left: 1rem;
+            background: rgba(255,255,255,0.1); border: none;
+            color: #94a3b8; width: 28px; height: 28px; border-radius: 50%;
+            font-size: 1rem; cursor: pointer; display: flex;
+            align-items: center; justify-content: center;
+        }
+
+        /* السهم لتحت للـ Safari toolbar */
+        .ios-arrow {
+            position: absolute; bottom: -12px; left: 50%;
+            transform: translateX(-50%);
+            width: 0; height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 12px solid rgba(139,92,246,0.4);
+        }
+
+        .ios-title {
+            font-family: 'Cairo', sans-serif; font-size: 1.1rem; font-weight: 900;
+            text-align: center; margin-bottom: 1.2rem;
+            background: linear-gradient(135deg,#8b5cf6,#06b6d4);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .ios-steps { display: flex; flex-direction: column; gap: .8rem; }
+        .ios-step {
+            display: flex; align-items: center; gap: .8rem;
+            background: rgba(10,10,15,0.6); border-radius: 12px;
+            padding: .8rem; border: 1px solid rgba(139,92,246,0.1);
+        }
+        .ios-step-num {
+            width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+            background: linear-gradient(135deg,#8b5cf6,#6d28d9);
+            color: white; font-size: .8rem; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .ios-step-txt { font-size: .82rem; color: #e2e8f0; line-height: 1.4; }
+        .ios-step-icon { font-size: 1.4rem; flex-shrink: 0; }
+
+        .ios-note {
+            text-align: center; margin-top: 1rem;
+            font-size: .72rem; color: #64748b;
+        }
+    
+        /* ══ AI STRIP ══ */
+        .ai-strip-wrap {
+            position: relative; z-index: 10;
+            padding: 0 1.2rem;
+            margin-bottom: 1rem;
+        }
+        .ai-strip-btn {
+            width: 100%;
+            display: flex; align-items: center; gap: 0.8rem;
+            padding: 0.85rem 1.1rem;
+            background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(6,182,212,0.07));
+            border: 1px solid rgba(139,92,246,0.3);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+            position: relative; overflow: hidden;
+            text-align: right;
+            font-family: 'Tajawal', sans-serif;
+            color: var(--text);
+        }
+        .ai-strip-btn::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(139,92,246,0.08), transparent);
+            transform: translateX(-100%);
+            animation: aiShimmer 3s ease-in-out infinite;
+        }
+        @keyframes aiShimmer {
+            0% { transform: translateX(-100%); }
+            60%, 100% { transform: translateX(100%); }
+        }
+        .ai-strip-btn:hover {
+            border-color: rgba(139,92,246,0.55);
+            background: linear-gradient(135deg, rgba(139,92,246,0.17), rgba(6,182,212,0.12));
+            transform: translateY(-3px);
+            box-shadow: 0 8px 28px rgba(139,92,246,0.22);
+        }
+        .ai-strip-icon { font-size: 1.5rem; flex-shrink: 0; animation: robotWiggle 3s ease-in-out infinite; }
+        @keyframes robotWiggle {
+            0%,100%{ transform: rotate(0deg); }
+            20%    { transform: rotate(-8deg); }
+            40%    { transform: rotate(8deg); }
+            60%    { transform: rotate(-4deg); }
+            80%    { transform: rotate(4deg); }
+        }
+        .ai-strip-text { flex: 1; display: flex; flex-direction: column; gap: 0.1rem; }
+        .ai-strip-title { font-size: 0.88rem; font-weight: 700; color: var(--text); font-family: 'Cairo', sans-serif; }
+        .ai-strip-sub { font-size: 0.72rem; color: var(--muted); }
+        .ai-strip-arrow { font-size: 1rem; color: var(--accent); flex-shrink: 0; }
+        .ai-strip-badge {
+            font-size: 0.65rem; font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            background: rgba(139,92,246,0.15);
+            border: 1px solid rgba(139,92,246,0.3);
+            color: #a78bfa; flex-shrink: 0;
+        }
+
+        /* ══════════════════════════════════════
+           AI MODAL — UPGRADED STYLES
+        ══════════════════════════════════════ */
+
+        /* Overlay */
+        .ai-modal-overlay {
+            position: fixed; inset: 0; z-index: 9000;
+            background: rgba(3,3,12,0.85);
+            backdrop-filter: blur(18px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 1.2rem;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .ai-modal-overlay.open { opacity: 1; pointer-events: all; }
+
+        /* Modal centered */
+        .ai-modal {
+            background: #0b0b1a;
+            border: 1px solid rgba(139,92,246,0.25);
+            border-radius: 24px;
+            width: 100%; max-width: 460px;
+            position: relative;
+            box-shadow:
+                0 0 60px rgba(139,92,246,0.2),
+                0 30px 80px rgba(0,0,0,0.6),
+                inset 0 1px 0 rgba(139,92,246,0.15);
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .ai-modal-overlay.open .ai-modal {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        /* Handle — hidden in centered modal */
+        .ai-modal-handle {
+            display: none;
+            width: 40px; height: 4px; border-radius: 4px;
+            background: rgba(139,92,246,0.25);
+            margin: 0.85rem auto 0;
+        }
+
+        /* Header */
+        .ai-modal-head {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 1rem 1.3rem 0.9rem;
+            border-bottom: 1px solid rgba(139,92,246,0.08);
+            position: relative;
+        }
+        .ai-modal-robot {
+            width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0;
+            background: linear-gradient(145deg, #2d1b69, #0c2340);
+            border: 1px solid rgba(139,92,246,0.45);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 0 20px rgba(139,92,246,0.25);
+            animation: robotGlow 3.5s ease-in-out infinite;
+        }
+        @keyframes robotGlow {
+            0%,100% { box-shadow: 0 0 20px rgba(139,92,246,0.25); }
+            50%      { box-shadow: 0 0 32px rgba(6,182,212,0.35); }
+        }
+        .ai-modal-head-info { flex: 1; text-align: right; }
+        .ai-modal-title {
+            font-family: 'Cairo', sans-serif; font-size: 1.02rem;
+            font-weight: 900; color: #f0f0ff; line-height: 1.2;
+        }
+        .ai-modal-status {
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            font-size: 0.68rem; color: #34d399; margin-top: 0.15rem;
+        }
+        .ai-status-dot {
+            width: 5px; height: 5px; border-radius: 50%;
+            background: #10b981;
+            animation: statusBlink 1.8s ease-in-out infinite;
+        }
+        @keyframes statusBlink { 0%,100%{opacity:1} 50%{opacity:0.15} }
+        .ai-modal-close {
+            position: absolute; top: 0.9rem; left: 1.1rem;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.07);
+            color: #6b7280; width: 30px; height: 30px;
+            border-radius: 50%; font-size: 1rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .ai-modal-close:hover { background: rgba(248,113,113,0.12); color: #f87171; border-color: rgba(248,113,113,0.25); }
+
+        /* ── Chat Area ── */
+        .ai-chat-area {
+            padding: 1rem 1.3rem 0.6rem;
+            min-height: 130px; max-height: 50vh;
+            overflow-y: auto; overflow-x: hidden;
+            display: flex; flex-direction: column; gap: 0.8rem;
+            scrollbar-width: none;
+        }
+        .ai-chat-area::-webkit-scrollbar { display: none; }
+
+        /* فقاعة */
+        .ai-chat-bubble {
+            display: flex; align-items: flex-end; gap: 0.6rem;
+            animation: bubbleSlide 0.4s cubic-bezier(0.22,1,0.36,1) both;
+        }
+        @keyframes bubbleSlide {
+            from { opacity:0; transform: translateY(18px); }
+            to   { opacity:1; transform: translateY(0); }
+        }
+        .bubble-avatar {
+            width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0;
+            background: linear-gradient(145deg, #2d1b69, #0c2340);
+            border: 1px solid rgba(139,92,246,0.3);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; margin-bottom: 2px;
+        }
+        .bubble-content {
+            background: linear-gradient(145deg, rgba(139,92,246,0.1), rgba(6,182,212,0.06));
+            border: 1px solid rgba(139,92,246,0.16);
+            border-radius: 6px 16px 16px 16px;
+            padding: 0.6rem 0.95rem;
+            max-width: calc(100% - 46px);
+            position: relative;
+        }
+        .bubble-text {
+            font-size: 0.88rem;
+            color: #e0d7ff;
+            line-height: 1.7;
+            font-family: 'Tajawal', sans-serif;
+            direction: rtl; text-align: right;
+            letter-spacing: 0.01em;
+        }
+        .ai-chat-bubble.user-bubble { flex-direction: row-reverse; }
+        .ai-chat-bubble.user-bubble .bubble-avatar { background: linear-gradient(145deg, #0c2340, #164e63); }
+        .ai-chat-bubble.user-bubble .bubble-content {
+            background: linear-gradient(145deg, rgba(6,182,212,0.18), rgba(6,182,212,0.06));
+            border-color: rgba(6,182,212,0.25);
+            border-radius: 16px 6px 16px 16px;
+        }
+        .ai-inline-register-btn {
+            display: inline-block; margin-top: 0.6rem;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            color: #fff; font-weight: 700; font-size: 0.82rem;
+            padding: 0.5rem 1rem; border-radius: 10px; text-decoration: none;
+        }
+        .ai-quick-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+        .ai-quick-chip {
+            background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.3);
+            color: #c4b5fd; font-size: 0.75rem; padding: 0.35rem 0.7rem;
+            border-radius: 20px; cursor: pointer; font-family: 'Tajawal', sans-serif;
+        }
+        .ai-quick-chip:active { transform: scale(0.95); }
+        .ai-worker-rec { margin-top: 0.5rem; }
+        .ai-worker-rec .worker-item { padding: 0.7rem; }
+        .ai-worker-rec .worker-btns { grid-template-columns: 1fr; }
+        .w-btn-book { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; }
+
+        /* ── Typing dots ── */
+        .ai-typing-wrap { display: flex; align-items: center; gap: 5px; padding: 4px 0; }
+        .ai-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            animation: dotPop 1.3s ease-in-out infinite;
+        }
+        .ai-dot:nth-child(1){ background: #8b5cf6; animation-delay: 0s; }
+        .ai-dot:nth-child(2){ background: #06b6d4; animation-delay: 0.2s; }
+        .ai-dot:nth-child(3){ background: #8b5cf6; animation-delay: 0.4s; }
+        @keyframes dotPop {
+            0%,60%,100% { transform: translateY(0) scale(1); opacity: 0.45; }
+            30%          { transform: translateY(-7px) scale(1.3); opacity: 1; }
+        }
+
+        /* ── شريط الاتصال ── */
+        .ai-loading-bar-wrap {
+            background: rgba(139,92,246,0.05);
+            border: 1px solid rgba(139,92,246,0.1);
+            border-radius: 14px;
+            padding: 0.8rem 1rem;
+            display: flex; flex-direction: column; gap: 0.55rem;
+        }
+        .ai-loading-label {
+            font-size: 0.78rem; color: #8896b0;
+            font-family: 'Tajawal', sans-serif;
+            direction: rtl; text-align: right;
+            font-weight: 600;
+        }
+        .ai-loading-track {
+            width: 100%; height: 3px;
+            background: rgba(139,92,246,0.1);
+            border-radius: 10px; overflow: hidden;
+        }
+        .ai-loading-fill {
+            height: 100%; width: 0%;
+            border-radius: 10px;
+            transition: width 0.08s linear;
+            background: linear-gradient(90deg, #7c3aed, #06b6d4, #a78bfa, #06b6d4, #7c3aed);
+            background-size: 300%;
+            animation: fillFlow 2s linear infinite;
+            box-shadow: 0 0 10px rgba(139,92,246,0.7);
+        }
+        @keyframes fillFlow { 0%{background-position:0%} 100%{background-position:300%} }
+
+        /* خطوات الاتصال */
+        .ai-server-steps {
+            display: flex; flex-direction: column; gap: 0.3rem;
+            margin-top: 0.1rem;
+        }
+        .ai-server-step {
+            display: flex; align-items: center; gap: 0.55rem;
+            direction: rtl;
+            font-size: 0.73rem; color: #6b7280;
+            font-family: 'Tajawal', sans-serif;
+            opacity: 0;
+            transform: translateX(8px);
+            transition: opacity 0.35s ease, transform 0.35s ease, color 0.3s ease;
+        }
+        .ai-server-step.visible { opacity: 1; transform: translateX(0); }
+        .ai-server-step.done { color: #9ca3af; }
+        .step-dot {
+            width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+            background: rgba(139,92,246,0.3);
+            transition: background 0.4s, box-shadow 0.4s;
+        }
+        .ai-server-step.done .step-dot {
+            background: #34d399;
+            box-shadow: 0 0 6px rgba(52,211,153,0.6);
+        }
+        .step-label { flex: 1; }
+        .step-status {
+            font-size: 0.66rem; min-width: 28px;
+            text-align: left; color: #4b5563;
+            transition: color 0.3s;
+        }
+        .ai-server-step.done .step-status { color: #34d399; }
+
+        /* ── Footer ── */
+        .ai-modal-footer {
+            padding: 0.75rem 1.3rem 1.2rem;
+            border-top: 1px solid rgba(139,92,246,0.07);
+            display: flex; gap: 0.55rem; align-items: center;
+        }
+        .ai-modal-input {
+            flex: 1; padding: 0.7rem 1rem;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px; color: #4b5563;
+            font-family: 'Tajawal', sans-serif; font-size: 0.85rem;
+            cursor: not-allowed; outline: none; direction: rtl;
+        }
+        .ai-modal-send {
+            padding: 0.7rem 1.15rem;
+            background: rgba(139,92,246,0.1);
+            border: 1px solid rgba(139,92,246,0.18);
+            border-radius: 12px; color: #4b3f72;
+            font-family: 'Cairo', sans-serif; font-size: 0.83rem;
+            font-weight: 700; cursor: not-allowed; white-space: nowrap;
+            transition: all 0.35s; opacity: 0.4;
+        }
+        .ai-modal-send.done-btn {
+            opacity: 1; cursor: pointer;
+            background: linear-gradient(135deg, rgba(139,92,246,0.18), rgba(6,182,212,0.12));
+            border-color: rgba(139,92,246,0.4);
+            color: #c4b5fd;
+            animation: readyPulse 2.5s ease-in-out infinite;
+        }
+        .ai-modal-send.done-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+        @keyframes readyPulse {
+            0%,100% { box-shadow: 0 0 0 rgba(139,92,246,0); }
+            50%      { box-shadow: 0 0 16px rgba(139,92,246,0.3); }
+        }
+
+        /* ── Toast حزين — بدون إيموجي ── */
+        .ai-sad-toast {
+            position: fixed;
+            bottom: 2rem; left: 50%;
+            transform: translateX(-50%) translateY(24px);
+            z-index: 99999;
+            background: linear-gradient(160deg, #0e0b1f 0%, #0a0816 100%);
+            border: 1px solid rgba(139,92,246,0.18);
+            border-top: 2px solid rgba(139,92,246,0.45);
+            border-radius: 18px;
+            padding: 1.1rem 1.6rem;
+            min-width: 250px; max-width: 86vw;
+            text-align: center; direction: rtl;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.65), 0 0 40px rgba(139,92,246,0.07);
+            backdrop-filter: blur(24px);
+            transition: transform 0.45s cubic-bezier(0.22,1,0.36,1), opacity 0.45s ease;
+            opacity: 0;
+        }
+        .ai-sad-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .ai-sad-toast-title {
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.92rem; font-weight: 900;
+            color: #a78bfa; margin-bottom: 0.3rem;
+            letter-spacing: -0.01em;
+        }
+        .ai-sad-toast-sub {
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.76rem; color: #374151;
+            line-height: 1.55;
+        }
+</style>
+
+    <div class="ios-overlay hidden" id="iosOverlay">
+        <div class="ios-card">
+            <button class="ios-close" onclick="closeIos()">×</button>
+            <div class="ios-title">📲 حمّل تطبيق مهارة على iPhone</div>
+            <div class="ios-steps">
+                <div class="ios-step">
+                    <div class="ios-step-num">1</div>
+                    <div class="ios-step-icon">⬆️</div>
+                    <div class="ios-step-txt">اضغط على زرار <strong>المشاركة</strong> في أسفل Safari (الزرار اللي فيه سهم لفوق)</div>
+                </div>
+                <div class="ios-step">
+                    <div class="ios-step-num">2</div>
+                    <div class="ios-step-icon">➕</div>
+                    <div class="ios-step-txt">اختار <strong>"Add to Home Screen"</strong> أو <strong>"أضف إلى الشاشة الرئيسية"</strong></div>
+                </div>
+                <div class="ios-step">
+                    <div class="ios-step-num">3</div>
+                    <div class="ios-step-icon">✅</div>
+                    <div class="ios-step-txt">اضغط <strong>"Add"</strong> أو <strong>"إضافة"</strong> — وخلاص التطبيق على موبايلك!</div>
+                </div>
+            </div>
+            <div class="ios-note">⚠️ لازم تكون على متصفح Safari عشان يشتغل</div>
+            <div class="ios-arrow"></div>
+        </div>
+    </div>
+
+    <script>
+    // ══ iOS Detection ══
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isInStandaloneMode = window.navigator.standalone;
+    const IOS_KEY = 'mh_ios_shown';
+
+    function closeIos() {
+        document.getElementById('iosOverlay').classList.add('hidden');
+        localStorage.setItem(IOS_KEY, Date.now());
+    }
+
+    if (isIOS && !isInStandaloneMode) {
+        const lastShown = localStorage.getItem(IOS_KEY);
+        const threeDays = 3 * 24 * 60 * 60 * 1000;
+        // لو مش عنده كاش أو فات عليه 3 أيام
+        if (!lastShown || Date.now() - parseInt(lastShown) > threeDays) {
+            setTimeout(() => {
+                document.getElementById('iosOverlay').classList.remove('hidden');
+            }, 2000);
+        }
+    }
+    </script>
+
+    <script>
+    // ══ Splash Screen Logic ══
+    (function() {
+        const splash = document.getElementById('splashScreen');
+        const fill   = document.getElementById('splashFill');
+        const txt    = document.getElementById('splashTxt');
+
+        // لو الـ sessionStorage فيه علامة إن المستخدم كان في صفحة تانية
+        const fromInside = localStorage.getItem('mh_from_page');
+        // امسح العلامة عشان لو قفل وفتح تاني يعمل splash كامل
+        localStorage.removeItem('mh_from_page');
+
+        const messages = ['جاري التحميل...','بنجيب الحرفيين...','جاهز تقريباً...','لحظة صغيرة...','أهلاً بيك! 🎉'];
+
+        // من جوه الموقع → 1.5 ثانية بدون رسائل
+        // من برا → 6 ثواني كامل
+        const hasCache = !!localStorage.getItem('mh_rated');
+        const duration = (fromInside || hasCache) ? 1500 : 2500;
+
+        if (fromInside) {
+            // إخفاء الرسائل والنقاط — بس اللوجو والشريط
+            const sub    = document.querySelector('.splash-sub');
+            const dots   = document.querySelector('.splash-dots');
+            if (sub)  sub.style.display  = 'none';
+            if (dots) dots.style.display = 'none';
+            txt.textContent = '';
+        }
+
+        let progress = 0;
+        const interval = 30;
+        const step = (interval / duration) * 100;
+
+        const timer = setInterval(() => {
+            progress = Math.min(progress + step + (Math.random() * step * 0.5), 100);
+            fill.style.width = progress + '%';
+
+            if (!fromInside) {
+                txt.textContent = messages[Math.min(Math.floor((progress/100)*(messages.length-1)), messages.length-1)];
+            }
+
+            if (progress >= 100) {
+                clearInterval(timer);
+                if (!fromInside) txt.textContent = 'أهلاً بيك! 🎉';
+                setTimeout(() => {
+                    splash.classList.add('hide');
+                    setTimeout(() => { splash.style.display = 'none'; }, 800);
+                }, fromInside ? 100 : 400);
+            }
+        }, interval);
+    })();
+    </script>
+
+    
+
+<script>
+// ══ منع الزوم بإصبعين ══
+document.addEventListener('touchstart', function(e){ if(e.touches.length>1) e.preventDefault(); }, {passive:false});
+document.addEventListener('gesturestart', function(e){ e.preventDefault(); }, {passive:false});
+
+// ══ منع السحب للرجوع (iOS swipe back) ══
+var _sx=0, _sy=0;
+document.addEventListener('touchstart', function(e){ _sx=e.touches[0].clientX; _sy=e.touches[0].clientY; }, {passive:true});
+document.addEventListener('touchmove', function(e){
+    var dx=Math.abs(e.touches[0].clientX-_sx), dy=Math.abs(e.touches[0].clientY-_sy);
+    if(dy>dx) return; // scroll عمودي - مش نتدخل
+    var diff=e.touches[0].clientX-_sx;
+    // منع السحب من الجنب في أي مكان (مش بس الـ 35px)
+    if(Math.abs(diff)>10 && dx>dy) e.preventDefault();
+}, {passive:false});
+
+// ══ منع إطفاء الشاشة (Wake Lock) ══
+var _wakeLock = null;
+async function requestWakeLock() {
+    try {
+        if ('wakeLock' in navigator) {
+            if (_wakeLock) { try { await _wakeLock.release(); } catch(e){} }
+            _wakeLock = await navigator.wakeLock.request('screen');
+            _wakeLock.addEventListener('release', function() {
+                setTimeout(requestWakeLock, 1000); // إعادة الطلب لو اتحرر
+            });
+        }
+    } catch(e) {
+        setTimeout(requestWakeLock, 5000); // حاول تاني بعد 5 ثواني
+    }
+}
+document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') requestWakeLock();
+});
+document.addEventListener('DOMContentLoaded', requestWakeLock);
+
+    /* ══════════════════════════════
+       AI MODAL — REAL ASSISTANT
+    ══════════════════════════════ */
+    (function(){
+
+        let busy = false; // البوت بيرد دلوقتي؟
+        let inputReady = false;
+        let chatHistory = []; // {who:'user'|'bot', text, extraHtml}
+        let aiWorkersCache = {}; // phone -> worker object لزرار الحجز
+
+        const CATEGORY_MAP = [
+            { profession: 'سباك', keywords: ['ميه','مياه','مويه','موية','مواسير','ماسوره','ماسورة','حنفيه','حنفية','سيفون','تسريب','خزان','صرف','عوامه','عوامة','خلاط','رشاش','بيبان الحمام'] },
+            { profession: 'كهربائي', keywords: ['كهرب','لمبه','لمبة','عداد كهرب','سلك','قصر','مفتاح كهرب','بريز','فيوز','دائره كهرب','دائرة كهرب','مكيف','تكييف','مروحه','مروحة'] },
+            { profession: 'نجار', keywords: ['باب','دولاب','خشب','شباك خشب','اثاث','أثاث','سرير','مطبخ خشب','قفل باب'] },
+            { profession: 'نقاش', keywords: ['دهان','دهانات','حيطه','حيطة','بويه','بويا','الوان الحيطان','رسم حيطه'] },
+            { profession: 'حداد', keywords: ['شبابيك حديد','ابواب حديد','سور حديد','بوابه حديد','بوابة حديد','هيكل حديد'] },
+            { profession: 'لحام', keywords: ['لحام','قطع حديد','لحمه حديد'] },
+            { profession: 'ألمنيوم', keywords: ['المنيوم','ألمنيوم','شباك المنيوم','باب المنيوم'] },
+            { profession: 'ميكانيكي', keywords: ['عربيه','عربية','موتور','سياره','سيارة','فرامل','بطاريه عربيه'] },
+            { profession: 'بناء', keywords: ['بناء','مباني','طوب','اسمنت','تشطيب','محاره','محارة','سيراميك'] },
+            { profession: 'محلات موبايلات', keywords: ['موبايل','موبايلات','شاشه تليفون','شاشة تليفون','بطاريه موبايل','بطارية موبايل','تليفون اتكسر'] },
+        ];
+
+        function normalize(t) {
+            return (t||'').toString()
+                .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+                .toLowerCase();
+        }
+
+        function detectProfession(text) {
+            const t = normalize(text);
+            for (const cat of CATEGORY_MAP) {
+                for (const kw of cat.keywords) {
+                    if (t.includes(normalize(kw))) return cat.profession;
+                }
+            }
+            for (const cat of CATEGORY_MAP) {
+                if (t.includes(normalize(cat.profession))) return cat.profession;
+            }
+            return null;
+        }
+
+        function getIdentity() {
+            let client = null, worker = null;
+            try { client = JSON.parse(localStorage.getItem('mh_client_identity') || 'null'); } catch(e){}
+            try {
+                let raw = localStorage.getItem('mh_worker_identity') || localStorage.getItem('mh_worker_login');
+                worker = raw ? JSON.parse(raw) : null;
+            } catch(e){}
+            return { client: client, worker: worker };
+        }
+
+        // ══ فتح المودال ══
+        window.openAiModal = function() {
+            const overlay = document.getElementById('aiModalOverlay');
+            overlay.classList.add('open');
+            const chat = document.getElementById('aiChatArea');
+            chat.innerHTML = '';
+            busy = false; inputReady = false;
+            setInputEnabled(false);
+
+            const idn = getIdentity();
+            const person = idn.client || idn.worker;
+
+            if (!person || !person.name) {
+                addTypingDots(chat, function(dw){
+                    dw.remove();
+                    addRichBubble(chat,
+                        'أهلاً بيك في مهارة! 👋 حابين نشوفك عضو معانا، سواء كنت محتاج خدمة (عميل) أو حرفي بتقدّم خدمة (عامل) 🌟 سجّل دلوقتي عشان أقدر أساعدك.',
+                        '<a href="register.html" class="ai-inline-register-btn">📝 سجّل دلوقتي</a>'
+                    );
+                }, true);
+                return;
+            }
+
+            // آخر حجز اتعمل من خلال المساعد
+            let lastBooking = null;
+            try { lastBooking = JSON.parse(localStorage.getItem('mh_ai_last_booking') || 'null'); } catch(e){}
+
+            if (lastBooking && lastBooking.name) {
+                addTypingDots(chat, function(dw){
+                    dw.remove();
+                    const q = 'أهلاً بيك تاني يا أستاذ/ة ' + person.name.toString().trim().split(' ')[0] + '! 👋 انت حجزت قبل كده مع <b>' + lastBooking.name + '</b>. حابب تراجع حجزك، ولا عندك مشكلة تانية وعايزني ألاقيلك عامل مميز؟ 😊';
+                    const chips = '<div class="ai-quick-chips">' +
+                            '<button type="button" class="ai-quick-chip" onclick="aiReviewBooking()">📋 راجع حجزي</button>' +
+                            '<button type="button" class="ai-quick-chip" onclick="aiFreshChat()">🛠️ عندي مشكلة تانية</button>' +
+                        '</div>';
+                    addRichBubble(chat, q, chips);
+                    chatHistory = [{ who:'bot', text: q, extraHtml: chips }];
+                });
+                return;
+            }
+
+            // فيه محادثة سابقة في نفس الجلسة؟
+            if (chatHistory.length > 0) {
+                addTypingDots(chat, function(dw){
+                    dw.remove();
+                    addRichBubble(chat,
+                        'أهلاً بيك تاني! 👋 عايز تكمل من نفس المحادثة اللي فاتت، ولا نبدأ محادثة جديدة على نضافة؟',
+                        '<div class="ai-quick-chips">' +
+                            '<button type="button" class="ai-quick-chip" onclick="aiContinueChat()">↩️ أكمل المحادثة</button>' +
+                            '<button type="button" class="ai-quick-chip" onclick="aiFreshChat()">🆕 محادثة جديدة</button>' +
+                        '</div>'
+                    );
+                }, true);
+                return;
+            }
+
+            startFreshConversation(person);
+        };
+
+        function startFreshConversation(person) {
+            const chat = document.getElementById('aiChatArea');
+            const firstName = person.name.toString().trim().split(' ')[0];
+            addTypingDots(chat, function(dw){
+                dw.remove();
+                typeBubble(chat, 'أهلاً وسهلاً يا أستاذ/ة ' + firstName + ' 😊', 30, function(){
+                    chatHistory.push({ who:'bot', text: 'أهلاً وسهلاً يا أستاذ/ة ' + firstName + ' 😊' });
+                    setTimeout(function(){
+                        addTypingDots(chat, function(dw2){
+                            dw2.remove();
+                            const q = 'احنا هنا نساعدك تلاقي أحسن حرفي على حسب مشكلتك. قولّي مشكلتك إيه بالظبط؟ 🛠️';
+                            const chips = '<div class="ai-quick-chips">' +
+                                    '<button type="button" class="ai-quick-chip" onclick="aiQuickPick(\'عندي مشكلة في المياه\')">💧 مشكلة مياه</button>' +
+                                    '<button type="button" class="ai-quick-chip" onclick="aiQuickPick(\'عندي مشكلة في الكهرباء\')">⚡ مشكلة كهرباء</button>' +
+                                    '<button type="button" class="ai-quick-chip" onclick="aiQuickPick(\'عايز نجار\')">🪚 نجار</button>' +
+                                    '<button type="button" class="ai-quick-chip" onclick="aiQuickPick(\'عايز دهان للحيطة\')">🎨 دهان</button>' +
+                                '</div>';
+                            addRichBubble(chat, q, chips);
+                            chatHistory.push({ who:'bot', text: q, extraHtml: chips });
+                            setInputEnabled(true);
+                        });
+                    }, 400);
+                });
+            });
+        }
+
+        // ══ استكمال أو بدء محادثة جديدة ══
+        window.aiContinueChat = function() {
+            const chat = document.getElementById('aiChatArea');
+            chat.innerHTML = '';
+            chatHistory.forEach(function(m){
+                if (m.who === 'user') addUserBubble(chat, m.text);
+                else addRichBubble(chat, m.text, m.extraHtml);
+            });
+            setInputEnabled(true);
+        };
+
+        window.aiReviewBooking = function() {
+            window.location.href = 'my-bookings.html';
+        };
+
+        window.aiBookWorker = function(phone) {
+            const w = aiWorkersCache[phone];
+            if (!w) return;
+            localStorage.setItem('selectedWorker', JSON.stringify(w));
+            sessionStorage.setItem('selectedWorker', JSON.stringify(w));
+            localStorage.setItem('mh_ai_last_booking', JSON.stringify({ name: w.name, profession: w.profession, phone: w.phone, ts: Date.now() }));
+            window.location.href = 'booking.html';
+        };
+
+        window.aiFreshChat = function() {
+            chatHistory = [];
+            localStorage.removeItem('mh_ai_last_booking');
+            const idn = getIdentity();
+            const person = idn.client || idn.worker;
+            const chat = document.getElementById('aiChatArea');
+            chat.innerHTML = '';
+            startFreshConversation(person);
+        };
+
+        window.aiQuickPick = function(text) {
+            const input = document.getElementById('aiModalInput');
+            input.value = text;
+            window.tryAiSend();
+        };
+
+        // ══ إرسال رسالة المستخدم ══
+        window.tryAiSend = function() {
+            if (busy || !inputReady) return;
+            const input = document.getElementById('aiModalInput');
+            const text = input.value.trim();
+            if (!text) return;
+            const chat = document.getElementById('aiChatArea');
+            addUserBubble(chat, text);
+            chatHistory.push({ who:'user', text: text });
+            input.value = '';
+            setInputEnabled(false);
+            busy = true;
+
+            setTimeout(function(){
+                addTypingDots(chat, function(dw){
+                    dw.remove();
+                    handleUserProblem(chat, text);
+                });
+            }, 250);
+        };
+
+        function handleUserProblem(chat, text) {
+            const profession = detectProfession(text);
+
+            if (!profession) {
+                const safeText = text.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                const q = 'معلش، أنا مش فاهم أكتر من كده 🙏<br>اللي انت كتبته: <b>"' + safeText + '"</b><br>قولّي بالظبط عندك مشكلة في إيه؟ 😊';
+                const chips = '<div class="ai-quick-chips">' +
+                        '<button type="button" class="ai-quick-chip" onclick="aiQuickPick(\'عندي مشكلة في المياه\')">💧 مياه</button>' +
+                        '<button type="button" class="ai-quick-chip" onclick="aiQuickPick(\'عندي مشكلة في الكهرباء\')">⚡ كهرباء</button>' +
+                        '<button type="button" class="ai-quick-chip" onclick="aiQuickPick(\'عايز نجار\')">🪚 نجار</button>' +
+                    '</div>';
+                addRichBubble(chat, q, chips);
+                chatHistory.push({ who:'bot', text: q, extraHtml: chips });
+                finishTurn();
+                return;
+            }
+
+            const matches = (window.allWorkersList || allWorkersList).filter(function(w){ return w.profession === profession; });
+
+            if (!matches.length) {
+                const msg = 'أنا آسف جداً 🙏 مفيش لسه عامل متسجل في قسم "' + profession + '" في مهارة، هيتوفر قريباً إن شاء الله. تقدر تدور في قسم تاني أو تتابعنا عشان تعرف أول ما يتوفر.';
+                addRichBubble(chat, msg);
+                chatHistory.push({ who:'bot', text: msg });
+                finishTurn();
+                return;
+            }
+
+            const ranked = matches.map(function(w){
+                const r = getWorkerRating(w.phone);
+                return Object.assign({}, w, { avgRating: r.avg, ratingCount: r.count });
+            }).sort(function(a,b){ return (b.avgRating||0) - (a.avgRating||0); });
+
+            const top = ranked.slice(0, 3);
+
+            let intro;
+            if (top.length === 1) {
+                intro = 'يبدو إن عندك مشكلة تخص الـ"' + profession + '" 🔧 عندي عامل واحد متاح دلوقتي في القسم ده:';
+            } else {
+                intro = 'يبدو إن عندك مشكلة تخص الـ"' + profession + '" 🔧 عندك ' + top.length + ' خيارات متاحة، مرتبة حسب التقييم:';
+            }
+
+            const cardsHtml = top.map(function(w, i){
+                aiWorkersCache[w.phone] = w;
+                const stars = w.avgRating ? ('★'.repeat(Math.round(w.avgRating)) + '☆'.repeat(5-Math.round(w.avgRating)) + ' ' + w.avgRating + ' (' + w.ratingCount + ')') : 'بدون تقييم بعد';
+                const badge = (i === 0 && w.avgRating) ? '<div class="top-worker-badge">🏆 الأعلى تقييم</div>' : '';
+                return '<div class="worker-item">' + badge +
+                    '<div class="worker-top"><div class="worker-name">👤 ' + w.name + '</div><div class="worker-location">📍 ' + (w.governorate||'غير محدد') + '</div></div>' +
+                    '<div class="worker-info">' + stars + '</div>' +
+                    '<div class="worker-btns">' +
+                        '<button type="button" class="w-btn w-btn-book" onclick="aiBookWorker(\'' + w.phone + '\')">🗓️ عايز تطلب دلوقتي؟ احجز</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+
+            const cardsHtmlFinal = '<div class="ai-worker-rec">' + cardsHtml + '</div>';
+            addRichBubble(chat, intro, cardsHtmlFinal);
+            chatHistory.push({ who:'bot', text: intro, extraHtml: cardsHtmlFinal });
+            finishTurn();
+        }
+
+        function finishTurn() {
+            busy = false;
+            setInputEnabled(true);
+            const chat = document.getElementById('aiChatArea');
+            setTimeout(function(){
+                addTypingDots(chat, function(dw){
+                    dw.remove();
+                    const q = 'محتاج مساعدة في حاجة تانية؟ 😊';
+                    addRichBubble(chat, q);
+                    chatHistory.push({ who:'bot', text: q });
+                });
+            }, 500);
+        }
+
+        // ══ فقاعة المستخدم ══
+        function addUserBubble(chat, text) {
+            const wrap = document.createElement('div');
+            wrap.className = 'ai-chat-bubble user-bubble';
+            wrap.innerHTML = '<div class="bubble-avatar">🧑</div><div class="bubble-content"><div class="bubble-text"></div></div>';
+            wrap.querySelector('.bubble-text').textContent = text;
+            chat.appendChild(wrap);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        // ══ فقاعة بوت بمحتوى غني (HTML) ══
+        function addRichBubble(chat, text, extraHtml) {
+            const wrap = document.createElement('div');
+            wrap.className = 'ai-chat-bubble';
+            wrap.innerHTML = '<div class="bubble-avatar">🤖</div><div class="bubble-content"><div class="bubble-text"></div></div>';
+            const textEl = wrap.querySelector('.bubble-text');
+            textEl.innerHTML = text + (extraHtml || '');
+            chat.appendChild(wrap);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        // ══ نقط التايبينج ══
+        function addTypingDots(chat, cb) {
+            const dotWrap = document.createElement('div');
+            dotWrap.className = 'ai-chat-bubble';
+            dotWrap.innerHTML =
+                '<div class="bubble-avatar">🤖</div>' +
+                '<div class="bubble-content">' +
+                    '<div class="ai-typing-wrap">' +
+                        '<div class="ai-dot"></div>' +
+                        '<div class="ai-dot"></div>' +
+                        '<div class="ai-dot"></div>' +
+                    '</div>' +
+                '</div>';
+            chat.appendChild(dotWrap);
+            chat.scrollTop = chat.scrollHeight;
+            const delay = 450 + Math.random() * 350;
+            setTimeout(function() { cb(dotWrap); }, delay);
+        }
+
+        // ══ كتابة فقاعة حرف بحرف (لرسائل نصية بسيطة) ══
+        function typeBubble(chat, text, speed, done) {
+            const wrap = document.createElement('div');
+            wrap.className = 'ai-chat-bubble';
+            wrap.innerHTML = '<div class="bubble-avatar">🤖</div><div class="bubble-content"><div class="bubble-text"></div></div>';
+            chat.appendChild(wrap);
+            chat.scrollTop = chat.scrollHeight;
+
+            const textEl = wrap.querySelector('.bubble-text');
+            const chars  = Array.from(text);
+            let i = 0, built = '';
+
+            const iv = setInterval(function() {
+                if (i < chars.length) {
+                    built += chars[i++];
+                    textEl.textContent = built;
+                    chat.scrollTop = chat.scrollHeight;
+                } else {
+                    clearInterval(iv);
+                    if (done) setTimeout(done, 120);
+                }
+            }, speed);
+        }
+
+        // ══ تفعيل/تعطيل صندوق الإدخال ══
+        function setInputEnabled(ready) {
+            inputReady = ready;
+            const input = document.getElementById('aiModalInput');
+            const btn = document.getElementById('aiSendBtn');
+            if (input) input.disabled = !ready;
+            if (btn) btn.disabled = !ready;
+            if (ready && input) input.focus();
+        }
+
+        // ══ إغلاق المودال ══
+        function closeAiModalNow() {
+            document.getElementById('aiModalOverlay').classList.remove('open');
+        }
+        window.closeAiModal = closeAiModalNow;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('aiModalCloseBtn').onclick = closeAiModalNow;
+            document.getElementById('aiModalOverlay').addEventListener('click', function(e) {
+                if (e.target === this) closeAiModalNow();
+            });
+            const input = document.getElementById('aiModalInput');
+            if (input) {
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') { e.preventDefault(); window.tryAiSend(); }
+                });
+            }
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeAiModalNow();
+        });
+
+    })();
+</script>
+
+    <!-- Floating Settings Button -->
+    <a href="settings.html" class="settings-fab" title="الإعدادات">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+    </a>
+    <script>
+    // ══ Offline Detection ══
+    (function(){
+        var bar = document.getElementById('offlineBar');
+        var txt = document.getElementById('offlineBarText');
+        if (!bar) return;
+
+        function setOffline(){
+            bar.classList.add('show');
+            // ازاح المحتوى للأسفل
+            var header = document.querySelector('header');
+            if (header) header.style.top = '32px';
+        }
+        function setOnline(){
+            txt.textContent = '✅ عاد الاتصال!';
+            bar.style.background = 'linear-gradient(135deg,rgba(52,211,153,0.95),rgba(6,78,59,0.95))';
+            setTimeout(function(){
+                bar.classList.remove('show');
+                var header = document.querySelector('header');
+                if (header) header.style.top = '';
+            }, 2000);
+        }
+
+        if (!navigator.onLine) setOffline();
+        window.addEventListener('offline', setOffline);
+        window.addEventListener('online', setOnline);
+    })();
+    </script>
+</body>
+</html>
